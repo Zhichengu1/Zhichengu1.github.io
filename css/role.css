@@ -1,0 +1,96 @@
+/* Role page (work/role.html, built by js/role.js from the home page's
+   role cards). Reuses the experience, flow and blog styles; this file only
+   lays the page out. */
+
+.role-head { padding: 8.5rem 0 2rem; }
+.role-id { display: flex; align-items: center; gap: 1.4rem; }
+.role-logo.co-logo { width: 76px; height: 76px; padding: 9px; filter: none; }
+.role-logo.co-logo:has(img[src$=".jpg"]) { padding: 0; }
+.role-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.9rem; margin-bottom: 0.7rem;
+  font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text);
+}
+.role-idx { color: var(--sig); font-weight: 700; }
+.role-type { padding: 0.12rem 0.5rem; border: 1px solid var(--line-2); color: var(--muted); letter-spacing: 0.16em; }
+.role-type.live { color: var(--sig); border-color: var(--sig-line); }
+.role-type.live::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 0.45rem; vertical-align: 1px;
+  background: var(--sig); box-shadow: 0 0 8px var(--sig);
+}
+.role-head h1 {
+  font-size: clamp(2rem, 4.4vw, 3.3rem); font-weight: 650; line-height: 1.06;
+  letter-spacing: -0.04em; color: var(--hi);
+}
+.role-org { margin-top: 0.5rem; font-size: 1.05rem; color: var(--hi); }
+.role-org span { color: var(--text); }
+.role-org a {
+  display: inline-flex; align-items: center; gap: 0.4rem; margin-left: 0.6rem;
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--sig); text-decoration: none;
+}
+.role-org a i { font-size: 0.62rem; }
+.role-org a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.role-brief { margin: 1.8rem 0 0; max-width: 760px; }
+.role-brief strong { font-size: 1.05rem; }
+
+/* The timeline, with this role lit and the rest dimmed. */
+.role-timeline { margin: 1rem 0 3rem; }
+.role-timeline .tline { margin: 0; }
+.role-timeline .tl-row { opacity: 0.55; transition: opacity var(--t-out), background var(--t-out); }
+.role-timeline .tl-row:hover, .role-timeline .tl-row.is-here { opacity: 1; }
+.role-timeline .tl-row.is-here { background: rgba(73, 214, 232, 0.06); }
+.role-timeline .tl-row.is-here .tl-name { color: var(--sig); }
+.role-timeline .tl-row.is-here .tl-bar { box-shadow: 0 0 0 1px var(--sig), 0 0 14px rgba(73, 214, 232, 0.45); }
+
+/* Body: what was done + stack on the left, the data flow beside it. */
+.role-body {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  gap: 2.6rem; align-items: start;
+}
+.role-body.solo { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+.role-h {
+  margin: 0 0 1rem; font-family: var(--mono); font-size: 0.74rem; font-weight: 500;
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted);
+}
+.role-h:not(:first-child) { margin-top: 2.4rem; }
+.role-main .objectives li { font-size: 1.04rem; line-height: 1.7; }
+.role-main .objectives li + li { margin-top: 0.7rem; }
+html.js .role-main .objectives li::after { opacity: 1; transform: none; animation: none; }
+.role-flow { position: sticky; top: 100px; padding: 1.3rem 1.4rem 1.2rem; }
+.role-flow .qflow { margin: 0; }
+.role-flow .qflow > .obj-label:first-child { color: var(--sig); }
+.role-flow .vf-wrap { max-width: none; }
+.role-nav { margin-top: 4rem; margin-bottom: 4rem; }
+
+/* All-roles page (work/roles.html): each card links to its own page. */
+.roles-section .quests { max-width: none; }
+.role-open {
+  display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.1rem;
+  font-family: var(--mono); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--sig); text-decoration: none;
+}
+.role-open i { font-size: 0.64rem; transition: transform var(--t-out) var(--ease); }
+.role-open:hover i { transform: translateX(4px); }
+
+/* Loading and failure states. */
+.role-loading { display: flex; gap: 0.5rem; padding: 12rem 0 40vh; justify-content: center; }
+.role-loading span { width: 8px; height: 8px; background: var(--sig); animation: roleDot 1s ease-in-out infinite; }
+.role-loading span:nth-child(2) { animation-delay: 0.15s; }
+.role-loading span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes roleDot { 0%, 100% { opacity: 0.2; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-6px); } }
+.role-fail { padding: 11rem 0 40vh; max-width: 620px; font-size: 1.02rem; line-height: 1.7; color: var(--text); }
+.role-fail p { margin-bottom: 1.4rem; }
+.role-fail a:not(.btn) { color: var(--sig); }
+
+@media (max-width: 960px) {
+  .role-body { grid-template-columns: minmax(0, 1fr); }
+  .role-flow { position: static; }
+}
+@media (max-width: 640px) {
+  .role-head { padding-top: 7rem; }
+  .role-id { align-items: flex-start; gap: 1rem; }
+  .role-logo.co-logo { width: 56px; height: 56px; padding: 7px; }
+  .role-org a { margin-left: 0; display: flex; margin-top: 0.4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .role-loading span { animation: none; opacity: 0.6; } }
+@media print { .role-timeline, .role-nav, .role-loading { display: none !important; } .role-flow { position: static; } }

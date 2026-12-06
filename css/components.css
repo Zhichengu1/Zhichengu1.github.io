@@ -57,7 +57,10 @@ html.js .reveal.visible .w:nth-child(2) .wi { animation-delay: 0.18s; }
 /* Surface: a faint top-lit gradient so cards read as objects with a face.
    Card rules elsewhere set background-color, never the `background`
    shorthand, so this survives. */
-.mission, .quest-card, .sidequest, .stat-panel, .quest-pane {
+.mission,
+.quest-card,
+.sidequest,
+.stat-panel {
   background-image: linear-gradient(180deg, rgba(232, 236, 241, 0.022), transparent 42%);
 }
 .quest-card, .mission, .sidequest { transition: opacity var(--t-out), border-color var(--t-out), background var(--t-out); }
@@ -193,23 +196,6 @@ body.skill-filter .sidequest:not(.skill-hit) { opacity: 0.55; }
 }
 
 /* Pin every role at once. Only shown where cards can collapse. */
-.expand-all {
-  display: none; align-items: center; gap: 0.55rem;
-  margin-top: 1.3rem; padding: 0.45rem 0.9rem; cursor: pointer;
-  background: transparent; border: 1px solid var(--line-2); color: var(--muted);
-  font-size: 0.72rem; font-weight: 500;
-  letter-spacing: 0.18em; text-transform: uppercase;
-  transition: color var(--t-out), border-color var(--t-out), background var(--t-out);
-}
-.expand-all:hover, .expand-all:focus-visible {
-  color: var(--sig); border-color: var(--sig-line); background: var(--sig-soft);
-  transition-duration: var(--t-in);
-}
-.expand-all:focus-visible { outline: 2px solid var(--sig); outline-offset: 3px; }
-.expand-all i { font-size: 0.58rem; transition: transform var(--t-out) var(--ease); }
-.expand-all[aria-pressed="true"] { color: var(--sig); border-color: var(--sig-line); background: var(--sig-soft); }
-@media (hover: hover) and (pointer: fine) { .expand-all { display: inline-flex; } }
-.pane-mode .expand-all { display: none; }
 
 /* ── Buttons ───────────────────────────────────── */
 .btn {
@@ -267,7 +253,6 @@ body.skill-filter .sidequest:not(.skill-hit) { opacity: 0.55; }
 .mlink:active,
 .social-pill:active,
 .peek:active,
-.expand-all:active,
 .copy-mail:active,
 .tag:active,
 .skillbar button:active,
@@ -312,7 +297,6 @@ html.js .reveal.visible .mission-tags .tag {
 .mission-tier,
 .tag,
 .peek,
-.expand-all,
 .obj-label,
 .reward-label,
 .unlock small,

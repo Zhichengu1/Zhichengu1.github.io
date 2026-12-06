@@ -1,5 +1,5 @@
 /* Card behaviour shared by role and project cards: tag stagger indices,
-   the hover-intent "Details" pin, expand-all, the pointer scan wash, and
+   the hover-intent "Details" pin, the pointer scan wash, and
    the decorative scan/spot layers injected into each card. */
 (function () {
   'use strict';
@@ -56,7 +56,6 @@
     btn.addEventListener('click', e => {
       card.classList.toggle('pinned');
       peekLabel(btn);
-      syncExpandAll();
       /* :focus-within is what lets a keyboard open a card, but after a
          mouse click the button keeps focus and the card can never close
          again — you click to release it and nothing happens. Drop focus
@@ -65,29 +64,6 @@
       if (e.detail > 0) btn.blur();
     });
   });
-
-  /* Pin or release every experience entry at once. */
-  const expandAll = document.getElementById('expand-all');
-  const questPeeks = peeks.filter(b => b._card && b._card.classList.contains('quest-card'));
-  function syncExpandAll() {
-    if (!expandAll || !questPeeks.length) return;
-    const allPinned = questPeeks.every(b => b._card.classList.contains('pinned'));
-    expandAll.setAttribute('aria-pressed', allPinned ? 'true' : 'false');
-    expandAll.querySelector('span').textContent = allPinned ? 'Collapse all details' : 'Expand all details';
-    expandAll.querySelector('i').className = allPinned ? 'fas fa-thumbtack' : 'fas fa-chevron-down';
-  }
-  if (expandAll) {
-    expandAll.removeAttribute('aria-expanded');
-    expandAll.addEventListener('click', () => {
-      const pin = expandAll.getAttribute('aria-pressed') !== 'true';
-      questPeeks.forEach(b => {
-        b._card.classList.toggle('pinned', pin);
-        peekLabel(b);
-      });
-      syncExpandAll();
-    });
-    syncExpandAll();
-  }
 
   /* Pointer position — writes --mx / --my (percent within the card) for the
      scan wash and the spot border light in css/components.css. Only

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Zhicheng Yu — Software Engineer</title>
-  <meta name="description" content="Zhicheng Yu is a full-stack software engineer building production APIs, data pipelines and internal tools. Google Code2Career Fellow, eBay Technology Pathway Fellow, and former Software Engineer Intern at SAS Institute. Open to full-time roles.">
+  <meta name="description" content="Zhicheng Yu is a full-stack software engineer building production APIs, data pipelines and internal tools. Application Development Intern at the MTA, Google Code2Career Fellow, eBay Technology Pathway Fellow, and former Software Engineer Intern at SAS Institute. Open to full-time roles.">
   <meta name="author" content="Zhicheng Yu">
   <link rel="canonical" href="https://zhichengu1.github.io/">
 
@@ -20,6 +20,24 @@
   <meta name="twitter:image" content="https://zhichengu1.github.io/download.png">
 
   <meta name="theme-color" content="#08090b">
+  <meta name="color-scheme" content="dark">
+  <!-- Structured data: lets search engines show name, role and profiles. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Zhicheng Yu",
+    "url": "https://zhichengu1.github.io/",
+    "image": "https://zhichengu1.github.io/download.png",
+    "jobTitle": "Software Engineer",
+    "address": { "@type": "PostalAddress", "addressLocality": "New York", "addressRegion": "NY" },
+    "sameAs": [
+      "https://github.com/Zhichengu1",
+      "https://www.linkedin.com/in/zhichengyu369"
+    ],
+    "knowsAbout": ["Python", "TypeScript", "Flask", "Next.js", "PostgreSQL", "REST APIs", "Data pipelines", "Accessibility"]
+  }
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2308090b'/%3E%3Crect x='2' y='2' width='60' height='60' fill='none' stroke='%2349d6e8' stroke-width='3'/%3E%3Ctext x='32' y='43' font-family='monospace' font-weight='bold' font-size='26' text-anchor='middle' fill='%2349d6e8'%3EZY%3C/text%3E%3C/svg%3E">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,6 +61,8 @@
   <link rel="stylesheet" href="css/projects.css">
   <link rel="stylesheet" href="css/skills-contact.css">
   <link rel="stylesheet" href="css/polish.css">
+  <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/blog.css">
   <link rel="stylesheet" href="css/print.css">
 </head>
 <body>
@@ -63,7 +83,10 @@
       <span class="aurora aurora-3"></span>
       <span class="aurora aurora-4"></span>
       <span class="aurora aurora-5"></span>
+      <span class="aurora aurora-6"></span>
     </div>
+    <!-- Radar sweep and range rings (css/motion.css). -->
+    <span class="bg-radar"><i class="rings"></i><i class="beam"></i></span>
     <span class="mote"         style="left:9%;  --dur:24s; --del:0s;"></span>
     <span class="mote cool sm" style="left:26%; --dur:29s; --del:7s;"></span>
     <span class="mote sm"      style="left:41%; --dur:21s; --del:14s;"></span>
@@ -95,10 +118,13 @@
     <span class="blip" style="left:31%; top:71%; --bd:19s; --bdel:9s;"></span>
     <span class="blip" style="left:48%; top:44%; --bd:15s; --bdel:12s;"></span>
     <span class="blip" style="left:9%;  top:86%; --bd:21s; --bdel:5s;"></span>
+    <!-- Signal field: the drifting network drawn by js/motion.js. -->
+    <canvas class="signal-field" id="signal-field"></canvas>
     <!-- Section mood: one soft light per section, cross-faded as you scroll (js/site.js). -->
     <span class="bg-zone" data-zone="top"></span>
     <span class="bg-zone" data-zone="experience"></span>
     <span class="bg-zone" data-zone="projects"></span>
+    <span class="bg-zone" data-zone="writing"></span>
     <span class="bg-zone" data-zone="about"></span>
     <span class="bg-zone" data-zone="contact"></span>
     <span class="bg-vignette"></span>
@@ -114,8 +140,9 @@
     <span class="smap-track"><span class="smap-fill" id="smap-fill"></span></span>
     <a href="#experience" tabindex="-1" data-sec="experience"><b>01</b><span>Experience</span></a>
     <a href="#projects" tabindex="-1" data-sec="projects"><b>02</b><span>Projects</span></a>
-    <a href="#about" tabindex="-1" data-sec="about"><b>03</b><span>About</span></a>
-    <a href="#contact" tabindex="-1" data-sec="contact"><b>04</b><span>Contact</span></a>
+    <a href="#writing" tabindex="-1" data-sec="writing"><b>03</b><span>Blog</span></a>
+    <a href="#about" tabindex="-1" data-sec="about"><b>04</b><span>About</span></a>
+    <a href="#contact" tabindex="-1" data-sec="contact"><b>05</b><span>Contact</span></a>
   </nav>
 
   <div class="reticle" id="reticle" aria-hidden="true">
@@ -141,6 +168,7 @@
       <ul class="nav-links" id="nav-links">
         <li><a href="#experience">Experience</a></li>
         <li><a href="#projects">Projects</a></li>
+        <li><a href="#writing" data-blog-link>Blog</a></li>
         <li><a href="#about">About</a></li>
       </ul>
       <div class="nav-right">
@@ -170,8 +198,8 @@
           </h1>
           <p class="hero-pitch reveal" style="--d:.22s;">
             I ship <span class="hl">production APIs</span>, <span class="hl">data pipelines</span>
-            and <span class="hl">internal tools</span> end to end — most recently at
-            <span class="hl-a">SAS Institute</span>.
+            and <span class="hl">internal tools</span> end to end — now at the
+            <span class="hl-a">MTA</span>, previously <span class="hl-a">SAS Institute</span>.
           </p>
           <div class="hero-cta reveal" style="--d:.36s;">
             <a href="#experience" class="btn btn-solid">View experience<i class="fas fa-arrow-right"></i></a>
@@ -182,9 +210,10 @@
         <aside class="brief stat-panel panel reveal" data-fx="zoom" style="--d:.45s;" aria-labelledby="brief-h">
           <h2 class="brief-h" id="brief-h">Recruiter brief<span class="id">30-second read</span></h2>
           <div class="brief-top">
-            <img class="brief-photo" src="download.png" alt="Zhicheng Yu" decoding="async"
+            <img class="brief-photo" src="download.png" alt="Zhicheng Yu" width="200" height="200" decoding="async"
               onerror="this.src='https://ui-avatars.com/api/?name=Zhicheng+Yu&background=0f1216&color=49d6e8&size=200'">
             <dl class="brief-list">
+              <div class="brief-row"><dt>Currently</dt><dd>Application Development Intern · MTA</dd></div>
               <div class="brief-row"><dt>Seeking</dt><dd><span class="live"><span class="led" aria-hidden="true"></span>Full-time software engineering roles</span></dd></div>
               <div class="brief-row"><dt>Core stack</dt><dd>Python · TypeScript · Flask · Next.js · Postgres</dd></div>
               <div class="brief-row"><dt>Strengths</dt><dd>REST APIs · data pipelines · system design · accessibility</dd></div>
@@ -196,27 +225,27 @@
       <div class="key-results reveal" style="--d:.55s;">
         <p class="kr-label">Key results</p>
         <ol class="kr-grid">
-        <li><a class="imp" href="#role-sas" style="--d:.0s;">
+        <li><a class="imp" href="work/role.html?r=sas" style="--d:.0s;">
           <span class="imp-num">API</span>
           <span class="imp-what">stress testing under load with pytest &amp; Locust</span>
           <span class="imp-src">SAS · Internship<i class="fas fa-arrow-right" aria-hidden="true"></i></span>
         </a></li>
-        <li><a class="imp" href="#role-cuny" style="--d:.0s;">
+        <li><a class="imp" href="work/role.html?r=cuny" style="--d:.0s;">
           <span class="imp-num" data-count="500" data-suffix="+">500+</span>
           <span class="imp-what">users on my Brightspace LMS certificate widget</span>
           <span class="imp-src">CUNY · Internship<i class="fas fa-arrow-right" aria-hidden="true"></i></span>
         </a></li>
-        <li><a class="imp" href="#role-cuny" style="--d:.06s;">
+        <li><a class="imp" href="work/role.html?r=cuny" style="--d:.06s;">
           <span class="imp-num" data-prefix="~" data-count="60" data-suffix="%">~60%</span>
           <span class="imp-what">faster load on a 10,000+ record Flask API</span>
           <span class="imp-src">CUNY · Internship<i class="fas fa-arrow-right" aria-hidden="true"></i></span>
         </a></li>
-        <li><a class="imp" href="#role-ebay" style="--d:.12s;">
+        <li><a class="imp" href="work/role.html?r=ebay" style="--d:.12s;">
           <span class="imp-num" data-prefix="Top " data-count="3" data-suffix="%">Top 3%</span>
           <span class="imp-what">of 3,000+ applicants · eBay fellowship</span>
           <span class="imp-src">eBay · Fellowship<i class="fas fa-arrow-right" aria-hidden="true"></i></span>
         </a></li>
-        <li><a class="imp" href="#role-google" style="--d:.18s;">
+        <li><a class="imp" href="work/role.html?r=google" style="--d:.18s;">
           <span class="imp-num" data-prefix="Top " data-count="4" data-suffix="%">Top 4%</span>
           <span class="imp-what">1 of 80 from 2,000+ · Google Code2Career</span>
           <span class="imp-src">Google · Fellowship<i class="fas fa-arrow-right" aria-hidden="true"></i></span>
@@ -226,7 +255,7 @@
     </div>
 
     <div class="hero-scroll" aria-hidden="true">
-      <span>Scroll</span><span class="line"></span>
+      <span>Scroll</span><span class="line"></span
     </div>
   </header>
 
@@ -238,18 +267,15 @@
           <span class="idx">01</span>
           <span class="name">Experience</span>
           <span class="line" aria-hidden="true"></span>
-          <span class="count">5 roles</span>
+          <span class="count">6 roles</span>
         </div>
         <h2 class="section-title"><span class="w"><span class="wi">Where I've <span class="accent serif">worked</span></span></span></h2>
-        <p class="section-sub">Most recent first.</p>
-        <button class="expand-all" id="expand-all" type="button" aria-pressed="false" aria-controls="quest-list">
-          <i class="fas fa-chevron-down" aria-hidden="true"></i><span>Expand all details</span>
-        </button>
+        <p class="section-sub">Most recent first. Open any role for the full story.</p>
       </div>
 
       <figure class="tline reveal" aria-labelledby="tl-cap">
         <figcaption class="tl-cap" id="tl-cap">
-          <span>Timeline · Mar 2024 – Aug 2026</span>
+          <span>Timeline · Mar 2024 – Dec 2026</span>
           <span class="tl-legend" aria-hidden="true">
             <i class="k intern"></i>Internship <i class="k fellow"></i>Fellowship <i class="k teach"></i>Teaching
           </span>
@@ -257,302 +283,23 @@
         <div class="tl-axis" aria-hidden="true">
           <span class="tl-name"></span>
           <span class="tl-track">
-            <b style="--x:0">2024</b><b style="--x:33.333">2025</b><b style="--x:73.333">2026</b>
+            <b style="--x:0">2024</b><b style="--x:29.412">2025</b><b style="--x:64.706">2026</b>
           </span>
           <span class="tl-dur"></span>
         </div>
         <ol class="tl-rows">
-          <li><a class="tl-row" href="#role-sas"><span class="tl-name">SAS Institute</span><span class="tl-track"><span class="tl-bar intern" style="--s:86.667; --e:100;"></span></span><span class="tl-dur">4 mo</span></a></li>
-          <li><a class="tl-row" href="#role-cuny"><span class="tl-name">CUNY</span><span class="tl-track"><span class="tl-bar intern" style="--s:56.667; --e:90;"></span></span><span class="tl-dur">10 mo</span></a></li>
-          <li><a class="tl-row" href="#role-ebay"><span class="tl-name">eBay</span><span class="tl-track"><span class="tl-bar fellow" style="--s:46.667; --e:60;"></span></span><span class="tl-dur">4 mo</span></a></li>
-          <li><a class="tl-row" href="#role-google"><span class="tl-name">Google</span><span class="tl-track"><span class="tl-bar fellow" style="--s:23.333; --e:36.667;"></span></span><span class="tl-dur">4 mo</span></a></li>
-          <li><a class="tl-row" href="#role-sbu"><span class="tl-name">Stony Brook</span><span class="tl-track"><span class="tl-bar teach" style="--s:0; --e:10;"></span></span><span class="tl-dur">3 mo</span></a></li>
+          <li><a class="tl-row" href="work/role.html?r=mta" data-role="role-mta"><span class="tl-name"><img class="tl-logo" src="img/logos/mta.svg" alt="" width="16" height="16" loading="lazy">MTA</span><span class="tl-track"><span class="tl-bar intern now" style="--s:91.176; --e:100;"></span></span><span class="tl-dur">3 mo</span></a></li>
+          <li><a class="tl-row" href="work/role.html?r=sas" data-role="role-sas"><span class="tl-name"><img class="tl-logo" src="img/logos/sas.jpg" alt="" width="16" height="16" loading="lazy">SAS Institute</span><span class="tl-track"><span class="tl-bar intern" style="--s:76.471; --e:88.235;"></span></span><span class="tl-dur">4 mo</span></a></li>
+          <li><a class="tl-row" href="work/role.html?r=cuny" data-role="role-cuny"><span class="tl-name"><img class="tl-logo" src="img/logos/cuny.png" alt="" width="16" height="16" loading="lazy">CUNY</span><span class="tl-track"><span class="tl-bar intern" style="--s:50; --e:79.412;"></span></span><span class="tl-dur">10 mo</span></a></li>
+          <li><a class="tl-row" href="work/role.html?r=ebay" data-role="role-ebay"><span class="tl-name"><img class="tl-logo" src="img/logos/ebay.svg" alt="" width="16" height="16" loading="lazy">eBay</span><span class="tl-track"><span class="tl-bar fellow" style="--s:41.176; --e:52.941;"></span></span><span class="tl-dur">4 mo</span></a></li>
+          <li><a class="tl-row" href="work/role.html?r=google" data-role="role-google"><span class="tl-name"><img class="tl-logo" src="img/logos/google.png" alt="" width="16" height="16" loading="lazy">Google</span><span class="tl-track"><span class="tl-bar fellow" style="--s:20.588; --e:32.353;"></span></span><span class="tl-dur">4 mo</span></a></li>
+          <li><a class="tl-row" href="work/role.html?r=sbu" data-role="role-sbu"><span class="tl-name"><img class="tl-logo" src="img/logos/stonybrook.png" alt="" width="16" height="16" loading="lazy">Stony Brook</span><span class="tl-track"><span class="tl-bar teach" style="--s:0; --e:8.824;"></span></span><span class="tl-dur">3 mo</span></a></li>
         </ol>
       </figure>
 
-      <div class="quests-wrap" id="quests-wrap">
-      <div class="quests" id="quest-list" data-observe>
-        <span class="quest-fill" id="quest-fill" aria-hidden="true"></span>
-        <span class="quest-head" aria-hidden="true"></span>
-        <span class="quest-cursor" id="quest-cursor" aria-hidden="true"></span>
-
-        <!-- SAS Institute -->
-        <article class="quest reveal" data-fx="tiltup" id="role-sas" data-short="SAS">
-          <div class="quest-side">
-            <span class="quest-date">2026.05 — 2026.08</span>
-            <span class="quest-type">Internship</span>
-            <span class="quest-type active">Most recent</span>
-          </div>
-          <div class="quest-card panel">
-            <span class="scan" aria-hidden="true"></span><span class="edge" aria-hidden="true"></span>
-            <h3 class="quest-title">
-              <a href="https://www.sas.com" target="_blank" rel="noopener">
-                Software Engineer Intern<i class="fas fa-arrow-up-right-from-square ext"></i>
-              </a>
-            </h3>
-            <p class="quest-giver">SAS Institute Inc. <span>· Cary, NC</span></p>
-            <div class="quest-brief">
-              <i class="fas fa-shield-halved" aria-hidden="true"></i>
-              <div>
-                <strong>Real-time risk monitoring dashboard on the SAS Viya platform</strong>
-              </div>
-            </div>
-            <span class="obj-label">What I did</span>
-            <ul class="objectives">
-              <li>Automated <mark>high-volume error telemetry</mark> ingestion with <strong>Python pipelines</strong>, surfacing API failure rates and latency.</li>
-              <li>Turned engineers' monitoring needs into dashboard views — raw signal to <mark>triage</mark> in one screen.</li>
-              <li>Validated reliability under load with <strong>pytest</strong> and <strong>Locust</strong> stress tests.</li>
-            </ul>
-            <div class="qflow">
-              <span class="obj-label">Data flow</span>
-              <div class="vf-wrap" data-flow="sas"></div>
-              <span class="obj-label qf-label">How the data flows</span>
-              <ol class="qf-steps">
-                <li class="qf-step" data-step="1"><span class="n">01</span><span><b>Ingest</b> High-volume API error telemetry, collected automatically.</span></li>
-                <li class="qf-step" data-step="2"><span class="n">02</span><span><b>Process</b> Python pipelines automate the ingestion end to end.</span></li>
-                <li class="qf-step" data-step="3"><span class="n">03</span><span><b>Measure</b> API failure rates and latency surfaced as metrics.</span></li>
-                <li class="qf-step" data-step="4"><span class="n">04</span><span><b>Present</b> Dashboard views on SAS Viya, built from engineers' monitoring needs.</span></li>
-                <li class="qf-step" data-step="5"><span class="n">05</span><span><b>Act</b> The Risk Testing team goes from raw signal to triage in one screen.</span></li>
-                <li class="qf-step" data-step="6"><span class="n">06</span><span><b>Verify</b> pytest and Locust stress tests validate reliability under load.</span></li>
-              </ol>
-            </div>
-            <button class="peek" type="button" aria-pressed="false"><span>Details</span><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
-            <div class="detail">
-              <div class="detail-inner">
-              <span class="reward-label">Tech stack</span>
-              <div class="rewards">
-                <span class="tag">Python</span><span class="tag">SAS Viya</span>
-                <span class="tag">API monitoring</span><span class="tag">Data pipelines</span>
-                <span class="tag">pytest</span><span class="tag">Locust</span>
-                <span class="tag">Dashboards</span>
-                <span class="tag">Jira</span>
-                <span class="tag">Docker Containers</span>
-              </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- CUNY -->
-        <article class="quest reveal" data-fx="tiltup" id="role-cuny" data-short="CUNY">
-          <div class="quest-side">
-            <span class="quest-date">2025.08 — 2026.05</span>
-            <span class="quest-type">Internship</span>
-          </div>
-          <div class="quest-card panel">
-            <span class="scan" aria-hidden="true"></span><span class="edge" aria-hidden="true"></span>
-            <h3 class="quest-title">
-              <a href="https://www.cuny.edu/about/administration/offices/cis/" target="_blank" rel="noopener">
-                Software Engineer Intern<i class="fas fa-arrow-up-right-from-square ext"></i>
-              </a>
-            </h3>
-            <p class="quest-giver">City University of New York <span>· New York, NY</span></p>
-            <div class="quest-brief">
-              <i class="fas fa-rocket" aria-hidden="true"></i>
-              <div>
-                <strong>2 production features · 500+ users · 25 campuses</strong>
-              </div>
-            </div>
-            <span class="obj-label">What I did</span>
-            <ul class="objectives">
-              <li>Built a <strong>Flask REST API</strong> 0→1 — CRUD and pagination over <mark>10,000+ records</mark>.</li>
-              <li>Cut initial load time <mark>~60%</mark> with pagination.</li>
-              <li>Rebuilt <strong>5+ legacy UI components</strong> to <strong>WCAG</strong> standards.</li>
-              <li>Shipped a <strong>Brightspace LMS widget</strong> for one-click certificates — <mark>500+ users</mark>.</li>
-            </ul>
-            <div class="qflow">
-              <span class="obj-label">Data flow</span>
-              <div class="vf-wrap" data-flow="cuny"></div>
-              <span class="obj-label qf-label">How the data flows</span>
-              <ol class="qf-steps">
-                <li class="qf-step" data-step="1"><span class="n">01</span><span><b>Store</b> 10,000+ records served through the new API.</span></li>
-                <li class="qf-step" data-step="2"><span class="n">02</span><span><b>Serve</b> Flask REST API built 0→1 — CRUD and pagination.</span></li>
-                <li class="qf-step" data-step="3"><span class="n">03</span><span><b>Render</b> Dashboard replacing a decade-old legacy UI; pagination cut initial load ~60%.</span></li>
-                <li class="qf-step" data-step="4"><span class="n">04</span><span><b>Reach</b> Two production features, 500+ users across 25 campuses.</span></li>
-                <li class="qf-step" data-step="5"><span class="n">05</span><span><b>Extend</b> Brightspace LMS widget for one-click certificates.</span></li>
-              </ol>
-            </div>
-            <button class="peek" type="button" aria-pressed="false"><span>Details</span><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
-            <div class="detail">
-              <div class="detail-inner">
-              <span class="reward-label">Tech stack</span>
-              <div class="rewards">
-                <span class="tag">JavaScript</span><span class="tag">Flask</span>
-                <span class="tag">REST API</span><span class="tag">CRUD</span>
-                <span class="tag">Pagination</span><span class="tag">HTML5 / CSS3</span>
-                <span class="tag">Accessibility</span><span class="tag">Git</span>
-                <span class="tag">Brightspace LMS</span>
-              </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- eBay -->
-        <article class="quest reveal" data-fx="tiltup" id="role-ebay" data-short="eBay">
-          <div class="quest-side">
-            <span class="quest-date">2025.05 — 2025.08</span>
-            <span class="quest-type">Fellowship</span>
-          </div>
-          <div class="quest-card panel">
-            <span class="scan" aria-hidden="true"></span><span class="edge" aria-hidden="true"></span>
-            <h3 class="quest-title">
-              <a href="https://www.ebayinc.com/stories/news/ebay-technology-fellowship/" target="_blank" rel="noopener">
-                Technology Pathway Fellow<i class="fas fa-arrow-up-right-from-square ext"></i>
-              </a>
-            </h3>
-            <p class="quest-giver">eBay Inc. <span>· Remote</span></p>
-            <div class="quest-brief">
-              <i class="fas fa-star" aria-hidden="true"></i>
-              <div>
-                <strong>Top 3% — selected from 3,000+ nationwide applicants</strong>
-              </div>
-            </div>
-            <span class="obj-label">What I did</span>
-            <ul class="objectives">
-              <li><strong>System design curriculum</strong> 1:1 with a Principal Engineer — load balancing, caching, sharding, microservices.</li>
-              <li>Studied eBay's scaling to <mark>millions of listings</mark> and <mark>10× traffic surges</mark>.</li>
-            </ul>
-            <div class="qflow" data-title="Architecture studied · eBay">
-              <span class="obj-label">Flow</span>
-              <div class="vf-wrap" data-flow="ebay"></div>
-              <span class="obj-label qf-label">How it scales</span>
-              <ol class="qf-steps">
-                <li class="qf-step" data-step="1"><span class="n">01</span><span><b>Arrive</b> Traffic that can surge 10× — the case eBay designs for.</span></li>
-                <li class="qf-step" data-step="2"><span class="n">02</span><span><b>Balance</b> Load balancing spreads requests across servers.</span></li>
-                <li class="qf-step" data-step="3"><span class="n">03</span><span><b>Split</b> Microservices let each part of the system scale on its own.</span></li>
-                <li class="qf-step" data-step="4"><span class="n">04</span><span><b>Cache</b> Caching keeps the hottest reads away from the database.</span></li>
-                <li class="qf-step" data-step="5"><span class="n">05</span><span><b>Partition</b> Sharding spreads millions of listings across stores.</span></li>
-              </ol>
-            </div>
-            <button class="peek" type="button" aria-pressed="false"><span>Details</span><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
-            <div class="detail">
-              <div class="detail-inner">
-              <span class="reward-label">Focus areas</span>
-              <div class="rewards">
-                <span class="tag">System Design</span><span class="tag">Load Balancing</span>
-                <span class="tag">Caching</span><span class="tag">Sharding</span>
-                <span class="tag">Microservices</span><span class="tag">Scalability</span>
-              </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Google -->
-        <article class="quest reveal" data-fx="tiltup" id="role-google" data-short="Google">
-          <div class="quest-side">
-            <span class="quest-date">2024.10 — 2025.01</span>
-            <span class="quest-type">Fellowship</span>
-          </div>
-          <div class="quest-card panel">
-            <span class="scan" aria-hidden="true"></span><span class="edge" aria-hidden="true"></span>
-            <h3 class="quest-title">
-              <a href="https://www.projectbasta.com/code2career" target="_blank" rel="noopener">
-                Software Engineer Fellow<i class="fas fa-arrow-up-right-from-square ext"></i>
-              </a>
-            </h3>
-            <p class="quest-giver">Google LLC <span>· Code2Career Program</span></p>
-            <div class="quest-brief">
-              <i class="fab fa-google" aria-hidden="true"></i>
-              <div>
-                <strong>1 of 80 selected from 2,000+ applicants nationwide (top 4%)</strong>
-              </div>
-            </div>
-            <span class="obj-label">What I did</span>
-            <ul class="objectives">
-              <li><strong>12+ technical workshops</strong> with senior Google engineers — algorithms, complexity, system design.</li>
-              <li><strong>Mock technical interviews</strong> with Google engineers, with feedback on code clarity.</li>
-            </ul>
-            <div class="qflow" data-title="Practice loop · Google">
-              <span class="obj-label">Flow</span>
-              <div class="vf-wrap" data-flow="google"></div>
-              <span class="obj-label qf-label">How the loop works</span>
-              <ol class="qf-steps">
-                <li class="qf-step" data-step="1"><span class="n">01</span><span><b>Learn</b> 12+ technical workshops with senior Google engineers.</span></li>
-                <li class="qf-step" data-step="2"><span class="n">02</span><span><b>Design</b> Pick an approach before touching code.</span></li>
-                <li class="qf-step" data-step="3"><span class="n">03</span><span><b>Analyze</b> Complexity analysis of the chosen approach.</span></li>
-                <li class="qf-step" data-step="4"><span class="n">04</span><span><b>Implement</b> Write the solution in Python or C++.</span></li>
-                <li class="qf-step" data-step="5"><span class="n">05</span><span><b>Review</b> Mock interviews with feedback on code clarity — then iterate.</span></li>
-              </ol>
-            </div>
-            <button class="peek" type="button" aria-pressed="false"><span>Details</span><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
-            <div class="detail">
-              <div class="detail-inner">
-              <span class="reward-label">Focus areas</span>
-              <div class="rewards">
-                <span class="tag">Python</span><span class="tag">C++</span>
-                <span class="tag">Algorithms</span><span class="tag">Complexity analysis</span>
-                <span class="tag">System Design</span>
-              </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Stony Brook -->
-        <article class="quest reveal" data-fx="tiltup" id="role-sbu" data-short="Stony Brook">
-          <div class="quest-side">
-            <span class="quest-date">2024.03 — 2024.05</span>
-            <span class="quest-type">Teaching</span>
-          </div>
-          <div class="quest-card panel">
-            <span class="scan" aria-hidden="true"></span><span class="edge" aria-hidden="true"></span>
-            <h3 class="quest-title">
-              <a href="https://www.stonybrook.edu/commcms/cie/agep" target="_blank" rel="noopener">
-                Teaching Assistant<i class="fas fa-arrow-up-right-from-square ext"></i>
-              </a>
-            </h3>
-            <p class="quest-giver">Stony Brook University <span>· Stony Brook, NY</span></p>
-            <div class="quest-brief">
-              <i class="fas fa-chart-line" aria-hidden="true"></i>
-              <div>
-                <strong>Drove a 15% class-wide score improvement in CSE 101</strong>
-              </div>
-            </div>
-            <span class="obj-label">What I did</span>
-            <ul class="objectives">
-              <li>Taught <mark>50+ freshmen</mark> in CSE 101 (Python), SUNY AGEP STEM initiative.</li>
-              <li>Tutored at-risk students 1:1 — class-wide scores rose <mark>15%</mark>.</li>
-              <li>Wrote <strong>10+ problem sets</strong>, quizzes and study guides.</li>
-            </ul>
-            <div class="qflow" data-title="Teaching loop · Stony Brook">
-              <span class="obj-label">Flow</span>
-              <div class="vf-wrap" data-flow="sbu"></div>
-              <span class="obj-label qf-label">How it worked</span>
-              <ol class="qf-steps">
-                <li class="qf-step" data-step="1"><span class="n">01</span><span><b>Prepare</b> 10+ problem sets, quizzes and study guides.</span></li>
-                <li class="qf-step" data-step="2"><span class="n">02</span><span><b>Teach</b> 50+ freshmen in CSE 101 (Python).</span></li>
-                <li class="qf-step" data-step="3"><span class="n">03</span><span><b>Identify</b> At-risk students who needed more support.</span></li>
-                <li class="qf-step" data-step="4"><span class="n">04</span><span><b>Tutor</b> 1:1 sessions with those students.</span></li>
-                <li class="qf-step" data-step="5"><span class="n">05</span><span><b>Outcome</b> Class-wide scores rose 15%.</span></li>
-              </ol>
-            </div>
-            <button class="peek" type="button" aria-pressed="false"><span>Details</span><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
-            <div class="detail">
-              <div class="detail-inner">
-              <span class="reward-label">Focus areas</span>
-              <div class="rewards">
-                <span class="tag">Python</span><span class="tag">Pedagogy</span>
-                <span class="tag">Curriculum Design</span><span class="tag">Mentoring</span>
-              </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-      </div>
-
-      <!-- Readout pane. Filled by script from the rows on the left; it is
-           aria-hidden because the rows already carry every word of it. -->
-      <aside class="quest-pane panel" id="quest-pane" aria-hidden="true">
-        <div class="qp-head">
-          <span class="qp-idx" id="qp-idx">01 / 05</span>
-          <span class="qp-date" id="qp-date"></span>
-        </div>
-        <div class="qp-body" id="qp-body"></div>
-        <p class="qp-hint">Click a role on the left to switch</p>
-      </aside>
+      <div class="tl-more reveal">
+        <p class="tl-hint"><i class="fas fa-arrow-pointer" aria-hidden="true"></i>Click any role on the timeline to open its full page.</p>
+        <a href="work/roles.html" class="btn btn-line">All roles in detail<i class="fas fa-arrow-right"></i></a>
       </div>
     </div>
   </section>
@@ -614,15 +361,38 @@
     </div>
   </section>
 
-  <!-- ═══ 03 · About ═══════════════════════════════════ -->
+  <!-- ═══ 03 · Blog ════════════════════════════════════ -->
+  <!-- Filled from blog/posts.js by js/blog-home.js. With no published posts
+       the script removes this section and renumbers the ones after it, and
+       the nav's Blog link goes to blog/index.html instead. -->
+  <section class="section" id="writing">
+    <div class="wrap">
+      <div class="section-head reveal" data-idx="03">
+        <div class="sec-rule">
+          <span class="idx">03</span>
+          <span class="name">Blog</span>
+          <span class="line" aria-hidden="true"></span>
+          <span class="count" id="post-count">Notes</span>
+        </div>
+        <h2 class="section-title"><span class="w"><span class="wi">What I'm <span class="accent serif">learning</span></span></span></h2>
+        <p class="section-sub">Short write-ups on what I build and study.</p>
+      </div>
+      <ul class="post-grid reveal" id="post-list" style="--d:.12s;"></ul>
+      <div class="missions-more reveal">
+        <a href="blog/index.html" class="btn btn-line">All posts<i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 04 · About ═══════════════════════════════════ -->
   <!-- Off the clock. Only what Zhicheng has said: games (League of Legends
        among them), LeetCode, the outdoors and mountains, and travel. Same
        open scale as the key results, read-only. -->
   <section class="section" id="about">
     <div class="wrap">
-      <div class="section-head reveal" data-idx="03">
+      <div class="section-head reveal" data-idx="04">
         <div class="sec-rule">
-          <span class="idx">03</span>
+          <span class="idx">04</span>
           <span class="name">About</span>
           <span class="line" aria-hidden="true"></span>
           <span class="count">Off the clock</span>
@@ -659,14 +429,14 @@
     </div>
   </section>
 
-  <!-- ═══ 04 · Contact ═════════════════════════════════ -->
+  <!-- ═══ 05 · Contact ═════════════════════════════════ -->
   <!-- Same anatomy as the sections above: labelled ruler, heading, then the
        channels as an open readout (the key results' scale), not buttons. -->
   <section class="section tint" id="contact">
     <div class="wrap">
-      <div class="section-head reveal" data-idx="04">
+      <div class="section-head reveal" data-idx="05">
         <div class="sec-rule">
-          <span class="idx">04</span>
+          <span class="idx">05</span>
           <span class="name">Contact</span>
           <span class="line" aria-hidden="true"></span>
           <span class="count"><span class="live"><span class="led" aria-hidden="true"></span>Open to work</span></span>
@@ -707,7 +477,7 @@
   <footer class="footer">
     <div class="wrap footer-inner">
       <p class="fld">© 2026 <a href="https://github.com/Zhichengu1" class="name">Zhicheng Yu</a></p>
-      <p class="fld">Built from scratch · no frameworks</p>
+      <p class="fld">Built from scratch · no frameworks · <a href="blog/index.html">Blog</a></p>
       <p class="fld">NYC <b id="clock-footer">--:--:--</b></p>
       <a href="#" class="to-top">Back to top<i class="fas fa-arrow-up"></i></a>
     </div>
@@ -720,6 +490,8 @@
   </div>
 
   <!-- ═══ Scripts ══════════════════════════════════════ -->
+  <script src="blog/posts.js"></script>
+  <script src="js/blog-home.js"></script>
   <script src="js/site.js"></script>
   <script src="js/cursor.js"></script>
   <script src="js/cards.js"></script>
@@ -727,5 +499,6 @@
   <script src="js/flows.js"></script>
   <script src="js/experience.js"></script>
   <script src="js/hero-field.js"></script>
+  <script src="js/motion.js"></script>
 </body>
 </html>

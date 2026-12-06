@@ -2,16 +2,14 @@
    ──────────
    1. Timeline chart (.tline) and its hover popover (.tl-pop)
    2. Role list (.quests > .quest) with the scroll-linked rail
-   3. Role card (.quest-card)
-   4. Pane mode: on a desktop with a fine pointer, js/experience.js adds
-      .pane-mode to #experience — rows compact, and a sticky side pane
-      (.quest-pane) shows the selected role's data flow.
+   3. Role card (.quest-card) — the full list is work/roles.html
+   4. Under the home timeline (.tl-more)
    Class names (quest, mission…) are historical; js/ depends on them. */
 
 /* ── 1. Timeline ───────────────────────────────── */
 .tline {
-  position: relative; z-index: 5;   /* lets the popover overlap the roles below */
-  margin: 0 0 2.8rem; padding: 1.2rem 1.4rem 0.9rem;
+  position: relative; z-index: 5;   /* lets the popover overlap what follows */
+  margin: 0; padding: 1.2rem 1.4rem 0.9rem;
   border: 1px solid var(--line); background: var(--panel);
   background-image: linear-gradient(180deg, rgba(232, 236, 241, 0.022), transparent 42%);
 }
@@ -60,8 +58,8 @@
 .tl-row .tl-track {
   position: relative; height: 12px;
   background:
-    linear-gradient(90deg, transparent calc(33.333% - 0.5px), var(--line-2) 0 calc(33.333% + 0.5px), transparent 0),
-    linear-gradient(90deg, transparent calc(73.333% - 0.5px), var(--line-2) 0 calc(73.333% + 0.5px), transparent 0);
+    linear-gradient(90deg, transparent calc(29.412% - 0.5px), var(--line-2) 0 calc(29.412% + 0.5px), transparent 0),
+    linear-gradient(90deg, transparent calc(64.706% - 0.5px), var(--line-2) 0 calc(64.706% + 0.5px), transparent 0);
 }
 .tl-bar {
   position: absolute; top: 0; bottom: 0;
@@ -83,6 +81,7 @@ html.js .tline.visible li:nth-child(2) .tl-bar { animation-delay: 0.25s; }
 html.js .tline.visible li:nth-child(3) .tl-bar { animation-delay: 0.35s; }
 html.js .tline.visible li:nth-child(4) .tl-bar { animation-delay: 0.45s; }
 html.js .tline.visible li:nth-child(5) .tl-bar { animation-delay: 0.55s; }
+html.js .tline.visible li:nth-child(6) .tl-bar { animation-delay: 0.65s; }
 
 /* Popover: resting on a bar opens that role's readout under it. It is a
    view of the role card (js/experience.js fills it from the card), so it
@@ -290,138 +289,26 @@ html.js .reveal.visible .objectives li:nth-child(4) { animation-delay: 0.52s; }
 html.js .reveal.visible .objectives li:nth-child(5) { animation-delay: 0.62s; }
 html.js .reveal.visible .objectives li:nth-child(6) { animation-delay: 0.72s; }
 
-/* ── 4. Pane mode ──────────────────────────────── */
-/* Rows keep every word in the DOM; the long parts are clipped with the
-   sr-only pattern (not removed), so screen readers and print still get
-   the full record. The pane is aria-hidden — it is a view, not a copy. */
-.quest-pane, .quest-cursor { display: none; }
-.pane-mode .quests-wrap {
-  display: grid; grid-template-columns: minmax(0, 1fr) 400px;
-  gap: 2rem; align-items: start;
+/* ── 4. Under the home timeline ───────────────── */
+/* The home page shows only the timeline; each bar opens its role page
+   (work/role.html), and the full list is one click away. */
+.tl-more {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 1rem 2rem; margin-top: 1.8rem; padding-top: 1.4rem; border-top: 1px solid var(--line);
 }
-.pane-mode .quests { max-width: none; }
-.pane-mode .quests::before,
-.pane-mode .quest-fill,
-.pane-mode .quest-head { left: calc(150px + 1.5rem); }
-.pane-mode .quest::after { left: calc(150px + 1.5rem - 4px); }
-.pane-mode .quest { grid-template-columns: 150px 1fr; gap: 2.2rem; padding-bottom: 1rem; }
-.pane-mode .quest-side { padding-top: 0.85rem; }
+.tl-hint {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.08em; color: var(--text);
+}
+.tl-hint i { color: var(--sig); font-size: 0.8rem; }
+.tline .tl-row { cursor: pointer; }
 
-/* Compact rows: title, company, headline result; click to select. */
-.pane-mode .quest-card {
-  padding: 0.95rem 1.15rem 1rem; cursor: pointer;
-  transition: border-color var(--t-out), background var(--t-out), box-shadow var(--t-out);
-}
-.pane-mode .quest-card:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
-.pane-mode .quest-card.is-active { border-color: var(--sig-line); background: var(--panel-2); box-shadow: inset 2px 0 0 var(--sig); }
-.pane-mode .quest-card.is-active .quest-title a { color: var(--sig); }
-.pane-mode .quest-title { font-size: 1.02rem; line-height: 1.3; }
-.pane-mode .quest-card .quest-title { padding-right: 9.5rem; }   /* room for the row prompt */
-.pane-mode .quest-giver { margin: 0.15rem 0 0.65rem; font-size: 0.84rem; }
-.pane-mode .quest-brief { padding: 0.5rem 0.8rem; margin-bottom: 0; }
-.pane-mode .quest-brief strong { font-size: 0.86rem; line-height: 1.5; }
-.pane-mode .quest-brief span { display: none; }
-.pane-mode .quest-card .obj-label,
-.pane-mode .quest-card .objectives,
-.pane-mode .quest-card .peek,
-.pane-mode .quest-card .detail,
-.pane-mode .quest-card .qflow {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-}
-
-/* Row prompt (.qc-cta, injected by JS): "View data flow →" on hover,
-   "Viewing" on the selected row. */
-.qc-cta { display: none; }
-.pane-mode .qc-cta {
-  display: block; position: absolute; top: 0.95rem; right: 1.1rem; z-index: 2;
-  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase;
-  pointer-events: none;
-}
-.qc-cta b { font-weight: 500; transition: opacity var(--t-out), transform var(--t-out) var(--ease); }
-.qc-cta .h { color: var(--muted); opacity: 0; display: inline-block; transform: translateX(-4px); }
-.qc-cta .v { color: var(--sig); display: none; }
-.pane-mode .quest-card:hover .qc-cta .h { opacity: 1; transform: none; transition-duration: var(--t-in); }
-.pane-mode .quest-card.is-active .qc-cta .h { display: none; }
-.pane-mode .quest-card.is-active .qc-cta .v { display: inline; }
-
-/* Cursor bracket: glides to the selected row, with a connector into the
-   pane. Positioned from the row's real box by JS. */
-.pane-mode .quest-cursor {
-  display: block; position: absolute; left: 0; top: 0; width: 0; height: 0;
-  pointer-events: none; opacity: 0; z-index: 2;
-  transition: top 0.42s var(--ease), height 0.42s var(--ease),
-              left 0.42s var(--ease), width 0.42s var(--ease), opacity 0.3s;
-}
-.pane-mode .quest-cursor.on { opacity: 1; }
-.quest-cursor::before {
-  content: ''; position: absolute; right: -1px; top: 0; bottom: 0; width: 2px;
-  background: var(--sig); box-shadow: 0 0 10px rgba(73, 214, 232, 0.5);
-}
-.quest-cursor::after {
-  content: ''; position: absolute; left: 100%; top: 50%; width: 2rem; height: 1px;
-  background: linear-gradient(90deg, var(--sig), rgba(73, 214, 232, 0.25));
-}
-
-/* The pane. It can run past the fold on a short screen, so it scrolls
-   inside itself rather than clipping. */
-.pane-mode .quest-pane {
-  display: block; position: sticky; top: 96px;
-  padding: 1.2rem 1.4rem 1.25rem;
-  max-height: calc(100vh - 112px); overflow-y: auto;
-  scrollbar-width: thin; scrollbar-color: #1e242e transparent;
-}
-.qp-head {
-  display: flex; align-items: center; gap: 0.8rem;
-  padding-bottom: 0.7rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line);
-  font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.16em;
-  text-transform: uppercase; color: var(--muted);
-}
-.qp-idx { color: var(--sig); font-weight: 700; }
-.qp-date { margin-left: auto; color: var(--text); letter-spacing: 0.04em; text-transform: none; }
-.qp-idx, .qp-date { transition: opacity 0.3s var(--ease); }
-.quest-pane.is-empty .qp-idx { color: var(--muted); }
-.qp-title { margin-bottom: 0.9rem; font-size: 1.05rem; line-height: 1.3; letter-spacing: -0.02em; color: var(--hi); }
-.quest-pane .qflow { margin: 0; }
-.qp-empty {
-  display: flex; align-items: center; gap: 0.7rem;
-  padding: 2.2rem 0.4rem; font-size: 0.95rem; color: var(--text);
-}
-.qp-empty .arrow { font-family: var(--mono); color: var(--sig); }
-/* Fallback for a role with no flow (js/experience.js). */
+/* A role with no details yet (js/role.js). */
 .qp-none {
   margin-bottom: 1.1rem; padding: 0.4rem 0 0.4rem 0.8rem;
   border-left: 2px solid var(--line-2);
   font-size: 0.92rem; line-height: 1.55; color: var(--text);
 }
-.qp-hint {
-  margin-top: 1rem; padding-top: 0.7rem; border-top: 1px solid var(--line);
-  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.14em;
-  text-transform: uppercase; color: var(--muted);
-}
-
-/* Swapping roles: the old content fades down (.swap-out), JS animates
-   the measured height between the two, then the new content settles in
-   (.swap-in) with the diagram's nodes and steps arriving in flow order. */
-.qp-body { position: relative; overflow: hidden; transition: height 0.5s var(--ease); }
-.qp-body.swap-out {
-  opacity: 0; transform: translateY(6px);
-  transition: opacity 0.19s var(--ease), transform 0.19s var(--ease), height 0.5s var(--ease);
-}
-.qp-body.swap-in { animation: paneSettle 0.55s var(--ease) both; }
-.qp-body.swap-in .vf .fn,
-.qp-body.swap-in .qf-step,
-.qp-body.swap-in .rewards .tag {
-  animation: riseIn 0.5s var(--ease) backwards;
-}
-.qp-body.swap-in .vf .fn[data-step="1"], .qp-body.swap-in .qf-step:nth-child(1) { animation-delay: 0.10s; }
-.qp-body.swap-in .vf .fn[data-step="2"], .qp-body.swap-in .qf-step:nth-child(2) { animation-delay: 0.16s; }
-.qp-body.swap-in .vf .fn[data-step="3"], .qp-body.swap-in .qf-step:nth-child(3) { animation-delay: 0.22s; }
-.qp-body.swap-in .vf .fn[data-step="4"], .qp-body.swap-in .qf-step:nth-child(4) { animation-delay: 0.28s; }
-.qp-body.swap-in .vf .fn[data-step="5"], .qp-body.swap-in .qf-step:nth-child(5) { animation-delay: 0.34s; }
-.qp-body.swap-in .vf .fn[data-step="6"], .qp-body.swap-in .qf-step:nth-child(6) { animation-delay: 0.40s; }
-.qp-body.swap-in .qf-read { animation: riseIn 0.5s var(--ease) 0.45s backwards; }
-.qp-body.swap-in .vf .fe, .qp-body.swap-in .vf .vb { animation: fadeIn 0.6s var(--ease) 0.2s backwards; }
 
 /* ── Keyframes ─────────────────────────────────── */
 @keyframes barIn { from { transform: scaleX(0); } to { transform: none; } }
@@ -432,11 +319,11 @@ html.js .reveal.visible .objectives li:nth-child(6) { animation-delay: 0.72s; }
 @keyframes tick { to { opacity: 1; transform: scale(1); } }
 @keyframes inFromLeft  { from { transform: translateX(-14px); } to { transform: none; } }
 @keyframes inFromRight { from { transform: translateX(14px); }  to { transform: none; } }
-@keyframes paneSettle { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 /* ── Responsive ────────────────────────────────── */
-@media (max-width: 999px) { .quest-pane, .quest-cursor { display: none !important; } }
+
 @media (max-width: 900px) {
   .quests::before, .quest::after, .quest-fill, .quest-head { display: none; }
   .quest { grid-template-columns: 1fr; gap: 0.9rem; padding-bottom: 2.2rem; }
@@ -458,8 +345,8 @@ html.js .reveal.visible .objectives li:nth-child(6) { animation-delay: 0.72s; }
   html.js .reveal.visible .objectives li,
   html.js .tline.visible .tl-bar { animation: none !important; }
   .tl-pop, .tl-pop.show { transition: none; transform: none; }
-  .pane-mode .quest-cursor { transition: none; }
-  .qp-body, .qp-body.swap-out { transition: none; }
-  .qp-body.swap-out { opacity: 1; transform: none; }
-  .qp-body.swap-in, .qp-body.swap-in * { animation: none !important; }
+  
+  
+  
+  
 }
