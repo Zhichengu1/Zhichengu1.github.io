@@ -24,22 +24,33 @@ css/                  Home page styles, loaded in this order:
   chrome.css            nav, progress bar, cursor, footer, page fade
   components.css        panels, buttons, tags, card layers, section headers
   hero.css              intro: name, recruiter brief, key results
-  experience.css        timeline, role list, data-flow side pane
+  experience.css        timeline, role list, detail side pane
   flows.css             data-flow diagram styling
   projects.css          project grid and cards
   skills-contact.css    contact block (the skills-table rules are unused since
                         that section was removed)
   polish.css            refinement layer: readability, hover/focus states,
                         motion timing (remove its <link> to roll it back)
+  motion.css            motion layer: custom cursor, signal field, radar sweep,
+                        magnetic buttons, tilt, hero letters, live timeline bar
+  blog.css              post cards, blog index and article styles
   print.css             print / save-as-PDF layout (always last)
 js/                   Home page behaviour, loaded in this order:
+  blog-home.js          home Blog section from blog/posts.js (runs before site.js)
   site.js               shared flags (window.Site), nav, scroll, reveal, clock
-  cursor.js             cursor reticle
+  cursor.js             spring-physics cursor: dot, snapping reticle, trail, click ripple
   cards.js              card hover layers, "Details" pins, expand-all
   skills.js             tag skill filter (exposes Site.skills)
   flows.js              data-flow diagram DATA and renderer
-  experience.js         rail, side pane, timeline popover (needs Site.skills)
+  experience.js         rail, hover-driven detail pane, timeline popover
   hero-field.js         hero dot-field canvas
+  motion.js             signal-field background canvas, magnetic buttons, card
+                        tilt, hero letter split (remove with css/motion.css)
+blog/                 Blog: posts.js (post list), index.html, _template.html,
+                      one .html file per post; js/blog.js powers these pages
+work/roles.html       Every role card (the source for role pages)
+work/role.html        One page per role, built by js/role.js from the home page's
+                      cards (css/role.css)
 project.html          All-projects archive
 Goodhub.html          GoodHub case study
 Moodify.html          Moodify case study
@@ -48,6 +59,8 @@ css/archive.css       styles for project.html
 js/case-study.js      behaviour for both case studies
 js/archive.js         behaviour for project.html
 download.png          portrait; also the link-preview image
+img/logos/            company logos for the role cards and timeline (shown on
+                      white tiles; add one per role as .co-logo + .tl-logo)
 ```
 
 Scripts are plain (non-module) files, so the site also works when opened
@@ -59,15 +72,27 @@ straight from disk. Order matters only in that `site.js` comes first and
 **Add or change a role** — in `index.html`, each role is an
 `<article class="quest" id="role-…" data-short="…">` inside `#quest-list`.
 Copy an existing one. `data-short` is the role's short name.
-Then add a matching row to the timeline (`figure.tline`): `--s` and `--e` are
-the bar's start and end as a percentage of Mar 2024 – Aug 2026 (30 months,
-so one month ≈ 3.333%). If the axis needs to grow, change the year markers
-(`--x`) and the year gridlines in `css/experience.css` together.
+Role cards live in `work/roles.html` (the full list, linked from under the
+home timeline), not on the home page. Each role's page
+(`work/role.html?r=<id>`, where `<id>` is the part after `role-`) is built
+automatically from its card there. Then add a matching row to the home
+timeline (`figure.tline`), linked as
+`href="work/role.html?r=<id>" data-role="role-<id>"`, and update its `--s`
+and `--e` (percent of the timeline axis). Role pages and the timeline
+previews read `roles.html` with `fetch`, so they need the site to be served.
 
 **Add or change a project** — `index.html`, `<article class="mission" id="proj-…" data-short="…">`
 inside `.missions-grid`. Add `feature` to the class to make a card full width.
 The home page currently shows only Summa; every project is listed on
 `project.html`.
+
+**Write a blog post** — copy `blog/_template.html` to `blog/<slug>.html`,
+replace the `[bracketed]` values and the body, then add an entry to
+`blog/posts.js` with the same `slug`. Keep `draft: true` while writing: drafts
+show only locally (localhost or opened from disk) or with `?drafts` in the URL.
+Set `draft: false` to publish. While no post is published, the public home page
+hides its Blog section (and renumbers the sections after it) and the nav's Blog
+link goes to the blog index.
 
 **Edit a data-flow diagram** — never edit SVG. Diagrams are data in
 `js/flows.js` (`FLOWS`), drawn into any element with `data-flow="<key>"`.

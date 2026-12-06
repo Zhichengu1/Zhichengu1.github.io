@@ -7,12 +7,32 @@
 
 @media print {
   /* Atmosphere and controls */
-  .bg-fx, .boot-sweep, .hero-field, .reticle, #xp, .scroll-ring, .skillbar,
-  .nav, .hero-scroll, .hero-socials, .to-top,
-  .peek, .expand-all, .mission-links, .contact-actions, .contact-socials,
-  .quest-pane, .quest-cursor, .tl-pop, .quest-head, .blip, .rings,
-  .spot, .scan, .panel::before, .panel::after, .section-head[data-idx]::before,
-  .sk-pips, .ff { display: none !important; }
+  .bg-fx,
+.boot-sweep,
+.hero-field,
+.reticle,
+#xp,
+.scroll-ring,
+.skillbar,
+.nav,
+.hero-scroll,
+.hero-socials,
+.to-top,
+.peek,
+.mission-links,
+.contact-actions,
+.contact-socials,
+.tl-pop,
+.quest-head,
+.blip,
+.rings,
+.spot,
+.scan,
+.panel::before,
+.panel::after,
+.section-head[data-idx]::before,
+.sk-pips,
+.ff { display: none !important; }
 
   /* Ink on white */
   html, body { background: #fff !important; color: #1a1a1a !important; font-size: 10.5pt; }
@@ -46,17 +66,6 @@
   body.skill-filter .quest-card:not(.skill-hit),
   body.skill-filter .mission:not(.skill-hit) { opacity: 1 !important; }
 
-  /* Undo pane mode: full-width rows with every part visible. */
-  .pane-mode .quests-wrap { display: block; }
-  .pane-mode .quest { grid-template-columns: 210px 1fr; }
-  .pane-mode .quest-brief span { display: block; }
-  .pane-mode .quest-card .obj-label,
-  .pane-mode .quest-card .objectives,
-  .pane-mode .quest-card .detail,
-  .pane-mode .quest-card .qflow {
-    position: static !important; width: auto !important; height: auto !important;
-    margin: 0 !important; overflow: visible !important; clip: auto !important; white-space: normal !important;
-  }
 
   .quest, .mission, .sidequest, .imp, .tline, .sk-group { break-inside: avoid; }
 }

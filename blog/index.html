@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blog — Zhicheng Yu</title>
+  <meta name="description" content="Notes by Zhicheng Yu on software engineering: what I build, what I learn, and how it works.">
+  <meta name="author" content="Zhicheng Yu">
+  <link rel="canonical" href="https://zhichengu1.github.io/blog/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zhichengu1.github.io/blog/">
+  <meta property="og:title" content="Blog — Zhicheng Yu">
+  <meta property="og:description" content="Notes by Zhicheng Yu on software engineering: what I build, what I learn, and how it works.">
+  <meta property="og:image" content="https://zhichengu1.github.io/download.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#08090b">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2308090b'/%3E%3Crect x='2' y='2' width='60' height='60' fill='none' stroke='%2349d6e8' stroke-width='3'/%3E%3Ctext x='32' y='43' font-family='monospace' font-weight='bold' font-size='26' text-anchor='middle' fill='%2349d6e8'%3EZY%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></noscript>
+
+  <script>document.documentElement.classList.add('js');</script>
+
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/background.css">
+  <link rel="stylesheet" href="../css/chrome.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/polish.css">
+  <link rel="stylesheet" href="../css/motion.css">
+  <link rel="stylesheet" href="../css/blog.css">
+  <link rel="stylesheet" href="../css/print.css">
+</head>
+<body class="blog-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <div class="bg-fx" aria-hidden="true">
+    <span class="bg-grid"></span>
+    <span class="bg-grid-major"></span>
+    <div class="aurora-field">
+      <span class="aurora aurora-1"></span>
+      <span class="aurora aurora-2"></span>
+      <span class="aurora aurora-6"></span>
+    </div>
+    <span class="bg-radar"><i class="rings"></i><i class="beam"></i></span>
+    <canvas class="signal-field" id="signal-field"></canvas>
+    <span class="bg-vignette"></span>
+    <span class="bg-noise"></span>
+  </div>
+
+  <div class="reticle" id="reticle" aria-hidden="true">
+    <span class="ring"></span>
+    <span class="tick tl"></span><span class="tick tr"></span>
+    <span class="tick bl"></span><span class="tick br"></span>
+  </div>
+
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-logo" aria-label="Zhicheng Yu — home">
+        <span class="badge">ZY</span>
+      </a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="../index.html#experience">Experience</a></li>
+        <li><a href="../index.html#projects">Projects</a></li>
+        <li><a href="index.html" class="active" aria-current="page">Blog</a></li>
+        <li><a href="../index.html#about">About</a></li>
+      </ul>
+      <div class="nav-right">
+        <a href="../index.html#contact" class="nav-cta">Get in touch</a>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Open navigation"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <header class="blog-hero">
+      <div class="wrap">
+        <p class="eyebrow reveal"><a href="../index.html">Zhicheng Yu</a><span aria-hidden="true">/</span><span>Blog</span></p>
+        <h1 class="reveal" style="--d:.08s;">Notes on what I'm <span class="accent">learning</span></h1>
+        <p class="lede reveal" style="--d:.16s;">Write-ups on the systems I build and the things I study along the way — kept short, concrete and honest about trade-offs.</p>
+      </div>
+    </header>
+
+    <section class="section" style="padding-top: 0;">
+      <div class="wrap">
+        <div class="sec-rule reveal" style="margin-bottom: 1.6rem;">
+          <span class="idx">//</span>
+          <span class="name">All posts</span>
+          <span class="line" aria-hidden="true"></span>
+          <span class="count" id="blog-count"></span>
+        </div>
+        <div class="tag-filter" id="tag-filter" role="group" aria-label="Filter posts by topic"></div>
+        <ul class="post-grid" id="blog-list"></ul>
+        <noscript><p class="blog-empty">Turn on JavaScript to see the post list.</p></noscript>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p class="fld">© 2026 <a href="../index.html" class="name">Zhicheng Yu</a></p>
+      <p class="fld"><a href="index.html">All posts</a></p>
+      <p class="fld"><a href="https://github.com/Zhichengu1" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/zhichengyu369" target="_blank" rel="noopener">LinkedIn</a></p>
+      <a href="#" class="to-top">Back to top<i class="fas fa-arrow-up"></i></a>
+    </div>
+  </footer>
+
+  <script src="posts.js"></script>
+  <script src="../js/blog.js"></script>
+  <script src="../js/cursor.js"></script>
+  <script src="../js/motion.js"></script>
+</body>
+</html>
