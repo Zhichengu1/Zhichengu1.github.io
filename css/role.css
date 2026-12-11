@@ -33,15 +33,6 @@
 .role-brief { margin: 1.8rem 0 0; max-width: 760px; }
 .role-brief strong { font-size: 1.05rem; }
 
-/* The timeline, with this role lit and the rest dimmed. */
-.role-timeline { margin: 1rem 0 3rem; }
-.role-timeline .tline { margin: 0; }
-.role-timeline .tl-row { opacity: 0.55; transition: opacity var(--t-out), background var(--t-out); }
-.role-timeline .tl-row:hover, .role-timeline .tl-row.is-here { opacity: 1; }
-.role-timeline .tl-row.is-here { background: rgba(73, 214, 232, 0.06); }
-.role-timeline .tl-row.is-here .tl-name { color: var(--sig); }
-.role-timeline .tl-row.is-here .tl-bar { box-shadow: 0 0 0 1px var(--sig), 0 0 14px rgba(73, 214, 232, 0.45); }
-
 /* Body: what was done + stack on the left, the data flow beside it. */
 .role-body {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
@@ -93,4 +84,4 @@ html.js .role-main .objectives li::after { opacity: 1; transform: none; animatio
   .role-org a { margin-left: 0; display: flex; margin-top: 0.4rem; }
 }
 @media (prefers-reduced-motion: reduce) { .role-loading span { animation: none; opacity: 0.6; } }
-@media print { .role-timeline, .role-nav, .role-loading { display: none !important; } .role-flow { position: static; } }
+@media print { .role-nav, .role-loading { display: none !important; } .role-flow { position: static; } }

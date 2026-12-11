@@ -432,7 +432,6 @@
       $$('.imp[href*="role.html"]').forEach(function (a) { bind(a); });
       $$('.tl-more a[href$="roles.html"]').forEach(function (a) { bind(a, null, 'Every role, in full'); });
     } else if (page === 'role') {
-      $$('#role-tl .tl-row').forEach(function (row) { if (!row.classList.contains('is-here')) bind(row, rowBar); });
       $$('#role-nav a').forEach(function (a) { bind(a); });
       $$('.role-head .post-back a').forEach(function (a) { bind(a, null, 'Experience'); });
     } else if (page === 'roles') {
@@ -442,6 +441,10 @@
   }
 
   wire();
+  /* Career trace links on role pages (js/trace.js) appear after load. */
+  doc.addEventListener('trace:ready', function () {
+    $$('#role-trace a.ctr-node').forEach(function (a) { bind(a, null, a.querySelector('.n').textContent); });
+  });
   /* Warm the role facts so a click that never hovered still names its role. */
   (function () {
     var any = $('a[href*="role.html?r="]');

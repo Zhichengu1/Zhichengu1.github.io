@@ -1,21 +1,24 @@
 /* Circuit board background.
 
-   A board is routed across the screen on a grid: a few chips with pins,
-   traces leaving the pins, and free traces between them, all straight
-   runs with 45° chamfered turns, pads at the ends and vias at some
-   corners. It is alive and you can play with it:
+   A board is routed across the screen on a grid: a few labelled chips
+   with pins, traces leaving the pins, and free traces (some in parallel
+   buses), all straight runs with 45° chamfered turns, pads at the ends
+   and vias at some corners. It is decoration only: nothing on it can be
+   clicked, and the cursor never changes over it. It runs itself:
 
    - Power-on: on load the traces draw themselves outward from the hero.
-   - Traffic: data pulses race along the traces. A pulse that reaches a
-     chip lights it up and is usually relayed out of another pin, so data
-     visibly flows chip to chip. Scrolling quickly sends more traffic.
-   - Spotlight: around the cursor the board lights up.
-   - Probe: over empty background, the trace under the cursor lights end
-     to end with a readout (net, length, where it goes).
-   - Chips: hovering one makes it emit; clicking fires every pin.
-   - Draw: drag on empty background to lay your own trace, snapped to the
-     grid; pulses run along it before it fades. A plain click fires
-     pulses from the nearest traces.
+   - Traffic: a few slow, dim pulses travel the traces; one reaching a
+     chip lights it and may be relayed out of another pin.
+   - Patterns: every 10–16 seconds the board plays a small set piece: a chip
+     broadcasts on every pin, a scanner sweeps across firing what it
+     crosses, a bus sends synchronised packets, the chips fire in turn
+     left to right, pulses converge on a chip, or a burst radiates from a
+     point.
+   - Spotlight: the board brightens softly around the cursor (visual only).
+
+   It sits behind text people are reading, so it is kept calm on purpose:
+   few pulses, slow and dim, and css/circuit.css fades the board down
+   behind the central text column.
 
    The static board is drawn once per resize into an offscreen canvas.
    Reduced motion gets the static board only. Paints into #circuit-field
@@ -28,14 +31,13 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var ctx = cv.getContext('2d');
-  var root = document.documentElement;
 
   var W = 0, H = 0, dpr = 1, G = 28;
-  var traces = [], chips = [], user = [], base = null, lit = null, spot = null, SR = 170;
+  var traces = [], chips = [], base = null, lit = null, spot = null, SR = 170;
   var pulses = [], flashes = [];
-  var mouse = { x: -1e4, y: -1e4, a: 0, ta: 0, empty: false, moved: false };
-  var probe = null, hotChip = null, drawing = null;
-  var raf = null, last = 0, nextSpawn = 0, scrollBoost = 0, lastY = window.scrollY;
+  var mouse = { x: -1e4, y: -1e4, a: 0, ta: 0 };
+  var buses = [], sweep = null, nextPattern = 0, lastPattern = '';
+  var raf = null, last = 0, nextSpawn = 0;
   var bootAt = -1, booted = reduce, bootOrigin = { x: 0, y: 0 };
 
   var SIG = '73, 214, 232', VIO = '167, 150, 255';
@@ -65,7 +67,7 @@
     function inb(c, r) { return c >= 0 && r >= 0 && c < cols && r < rows; }
     function free(c, r) { return inb(c, r) && !used[r * cols + c]; }
     function take(c, r) { if (inb(c, r)) used[r * cols + c] = 1; }
-    traces = []; chips = [];
+    traces = []; chips = []; buses = [];
 
     /* Long straight runs, a 45° turn now and then, and a diagonal step
        always followed by a straight one so corners read as chamfers. */
@@ -94,7 +96,7 @@
       if (!ok) continue;
       for (r = r0 - 1; r <= r0 + ch; r++) for (c = c0 - 1; c <= c0 + cw; c++) take(c, r);
       var chip = { x: c0 * G - G / 2, y: r0 * G - G / 2, w: cw * G, h: ch * G, label: LABELS[ri(LABELS.length)],
-                   pins: [], heat: 0, emitAt: 0 };
+                   pins: [], heat: 0 };
       chips.push(chip);
       /* Pins down both long sides, a trace leaving each. */
       for (r = r0; r < r0 + ch; r++) {
@@ -117,15 +119,18 @@
       if (!free(sc, sr)) continue;
       var d = ri(4) * 2;
       var wk = walk(sc, sr, d, 8 + ri(26));
-      if (wk.cells.length >= 5) traces.push(makeTrace(wk.cells, wk.dirs));
-      if (wk.cells.length > 8 && Math.random() < 0.3) {
+      var main = wk.cells.length >= 5 ? makeTrace(wk.cells, wk.dirs) : null;
+      if (main) traces.push(main);
+      if (main && wk.cells.length > 8 && Math.random() < 0.3) {
+        var group = [main];
         var perp = DIRS[(d + 2) % 8], m = 1 + ri(2);
         for (var j = 1; j <= m; j++) {
           var bc = sc + perp[0] * j, br = sr + perp[1] * j;
           if (!free(bc, br)) continue;
           var bw = walk(bc, br, d, wk.dirs.length, wk.dirs);
-          if (bw.cells.length >= 5) traces.push(makeTrace(bw.cells, bw.dirs));
+          if (bw.cells.length >= 5) { var sib = makeTrace(bw.cells, bw.dirs); traces.push(sib); group.push(sib); }
         }
+        if (group.length > 1) buses.push(group);
       }
     }
     traces.forEach(function (t, i) { t.id = i + 1; });
@@ -193,7 +198,7 @@
     lit = layer(); paint(lit, 0.6, 0.85, false);
     spot = document.createElement('canvas');
     spot.width = spot.height = Math.round(SR * 2 * dpr);
-    pulses = []; flashes = []; user = []; probe = null; hotChip = null;
+    pulses = []; flashes = []; sweep = null;
     if (first && !reduce) {
       /* Power on from the hero's name if there is one, else from the left. */
       var h = document.querySelector('.hero-name, .role-head h1, h1');
@@ -211,33 +216,72 @@
     var a = t.pts[i - 1], b = t.pts[i], seg = t.len[i] - t.len[i - 1] || 1, k = (d - t.len[i - 1]) / seg;
     return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
   }
-  /* Nearest point on a trace: distance, and how far along it lies. */
-  function nearest(t, x, y) {
-    var best = { dist: 1e9, along: 0 };
-    for (var i = 1; i < t.pts.length; i++) {
-      var a = t.pts[i - 1], b = t.pts[i], vx = b.x - a.x, vy = b.y - a.y, L2 = vx * vx + vy * vy || 1;
-      var k = Math.max(0, Math.min(1, ((x - a.x) * vx + (y - a.y) * vy) / L2));
-      var px = a.x + vx * k, py = a.y + vy * k, dd = Math.hypot(x - px, y - py);
-      if (dd < best.dist) best = { dist: dd, along: t.len[i - 1] + Math.sqrt(L2) * k };
-    }
-    return best;
-  }
-  function chipAt(x, y) {
-    for (var i = 0; i < chips.length; i++) {
-      var c = chips[i];
-      if (x >= c.x - 4 && x <= c.x + c.w + 4 && y >= c.y - 4 && y <= c.y + c.h + 4) return c;
-    }
-    return null;
-  }
-
   /* ══ Pulses ═══════════════════════════════════════
      d runs 0 → total along the direction of travel; rev travels from the
      trace's end back to its start (into the chip, for a pin trace). */
-  function fire(t, rev, fast, from) {
-    if (pulses.length > 60) return;
-    pulses.push({ tr: t, rev: !!rev, d: from || 0, v: fast ? rand(520, 760) : rand(260, 420), len: rand(70, 120),
-                  hot: Math.random() < 0.15 });
+  function fire(t, rev, fast, speed, hot) {
+    if (pulses.length > 24) return;
+    pulses.push({ tr: t, rev: !!rev, d: 0, v: speed || (fast ? rand(300, 420) : rand(170, 260)), len: rand(60, 100),
+                  hot: hot === undefined ? Math.random() < 0.15 : hot });
   }
+  function later(fn, ms) { setTimeout(fn, ms); }
+  /* Send a pulse along t so that it travels in direction dx (+1 right,
+     -1 left) where it can. */
+  function fireToward(t, dx, speed, hot) {
+    var a = t.pts[0], b = t.pts[t.pts.length - 1];
+    fire(t, (b.x - a.x) * dx < 0, true, speed, hot);
+  }
+
+  /* ══ Patterns ═════════════════════════════════════
+     Set pieces the board plays on its own, one every few seconds. */
+  var PATTERNS = {
+    broadcast: function () {
+      var c = chips.filter(function (k) { return k.pins.length; });
+      if (!c.length) return false;
+      burstChip(c[ri(c.length)], true);
+    },
+    sweep: function () {
+      var dir = Math.random() < 0.5 ? 1 : -1;
+      sweep = { x: dir > 0 ? -10 : W + 10, dir: dir, v: W / 3.2, hit: new Set() };
+    },
+    bus: function () {
+      if (!buses.length) return false;
+      var g = buses[ri(buses.length)], dir = Math.random() < 0.5 ? 1 : -1, v = rand(260, 340);
+      g.forEach(function (t) { fireToward(t, dir, v, false); });
+    },
+    heartbeat: function () {
+      var list = chips.slice().sort(function (a, b) { return a.x - b.x; });
+      if (list.length < 2) return false;
+      list.forEach(function (c, i) {
+        later(function () { c.heat = 1; if (c.pins.length) fire(c.pins[ri(c.pins.length)], false, false, null, true); }, i * 420);
+      });
+    },
+    converge: function () {
+      var c = chips.filter(function (k) { return k.pins.length > 1; });
+      if (!c.length) return false;
+      var chip = c[ri(c.length)];
+      chip.pins.forEach(function (t) { fire(t, true, false, 240, false); });
+    },
+    burst: function () {
+      var x = rand(W * 0.1, W * 0.9), y = rand(H * 0.15, H * 0.85);
+      traces.map(function (tr) {
+        var a = tr.pts[0], b = tr.pts[tr.pts.length - 1];
+        var da = Math.hypot(a.x - x, a.y - y), db = Math.hypot(b.x - x, b.y - y);
+        return { tr: tr, d: Math.min(da, db), rev: db < da };
+      }).sort(function (p, q) { return p.d - q.d; }).slice(0, 4).forEach(function (n, i) {
+        later(function () { fire(n.tr, n.rev, false); }, i * 60);
+      });
+      flashes.push({ x: x, y: y, t: now(), col: SIG });
+    }
+  };
+  function playPattern() {
+    var names = Object.keys(PATTERNS).filter(function (n) { return n !== lastPattern; });
+    while (names.length) {
+      var n = names.splice(ri(names.length), 1)[0];
+      if (PATTERNS[n]() !== false) { lastPattern = n; return; }   /* false: nothing to play it on */
+    }
+  }
+
   function pos(p, d) { return at(p.tr, p.rev ? p.tr.total - d : d); }
   function arrive(p, t) {
     var e = pos(p, p.tr.total);
@@ -246,7 +290,7 @@
     if (c && p.rev) {
       c.heat = 1;
       /* Relay: the chip passes the data on through another pin. */
-      if (Math.random() < 0.75 && c.pins.length > 1) {
+      if (Math.random() < 0.4 && c.pins.length > 1) {
         var out = c.pins[ri(c.pins.length)];
         if (out !== p.tr) setTimeout(function () { fire(out, false, false); }, rand(60, 220));
       }
@@ -254,7 +298,7 @@
   }
   function burstChip(c, fast) {
     c.heat = 1;
-    c.pins.forEach(function (t, i) { setTimeout(function () { fire(t, false, fast); }, i * 40); });
+    c.pins.forEach(function (t, i) { setTimeout(function () { fire(t, false, false); }, i * 90); });
   }
 
   /* ══ Frame ════════════════════════════════════════ */
@@ -263,7 +307,6 @@
     var t = now(), dt = last ? Math.min(0.05, t - last) : 0.016;
     last = t;
     mouse.a += (mouse.ta - mouse.a) * 0.1;
-    scrollBoost *= Math.pow(0.1, dt);
     ctx.clearRect(0, 0, W, H);
 
     /* Power-on: each trace draws itself once the front reaches it. */
@@ -285,16 +328,37 @@
         if (k < 1) done = false;
         if (k > 0) { ctx.globalAlpha = k; chipShape(ctx, c, 0.075, 0.32); ctx.globalAlpha = 1; if (k > 0.5 && !c.booted) { c.booted = true; c.heat = 1; } }
       });
-      if (done) { booted = true; nextSpawn = t + 0.2; }
+      if (done) { booted = true; nextSpawn = t + 0.2; nextPattern = t + 1.2; }
     } else ctx.drawImage(base, 0, 0, W, H);
 
     if (booted) {
       /* Traffic: a trickle, more while scrolling; some heads for chips. */
-      var cap = (W < 640 ? 4 : 10) + Math.round(scrollBoost * 8);
+      /* Kept deliberately calm: it sits behind text people are reading. */
+      var cap = W < 640 ? 2 : 4;
       if (t > nextSpawn && pulses.length < cap && traces.length) {
         var tr = traces[ri(traces.length)];
-        fire(tr, tr.chip ? true : Math.random() < 0.5, scrollBoost > 0.4);
-        nextSpawn = t + rand(0.2, 0.8) / (1 + scrollBoost * 3);
+        fire(tr, tr.chip ? true : Math.random() < 0.5, false);
+        nextSpawn = t + rand(1.4, 3);
+      }
+      if (t > nextPattern) { playPattern(); nextPattern = t + rand(10, 16); }
+
+      /* Scanner: a faint vertical line crossing the board, firing each
+         trace end it passes. */
+      if (sweep) {
+        var x0 = sweep.x;
+        sweep.x += sweep.dir * sweep.v * dt;
+        var lo = Math.min(x0, sweep.x), hi = Math.max(x0, sweep.x);
+        traces.forEach(function (tr) {
+          if (sweep.hit.has(tr)) return;
+          var e = sweep.dir > 0 ? Math.min(tr.pts[0].x, tr.pts[tr.pts.length - 1].x) : Math.max(tr.pts[0].x, tr.pts[tr.pts.length - 1].x);
+          if (e >= lo && e < hi) { sweep.hit.add(tr); if (Math.random() < 0.12) fireToward(tr, sweep.dir, rand(260, 340)); }
+        });
+        var sg = ctx.createLinearGradient(sweep.x - 40 * sweep.dir, 0, sweep.x, 0);
+        sg.addColorStop(0, 'rgba(' + SIG + ', 0)'); sg.addColorStop(1, 'rgba(' + SIG + ', 0.04)');
+        ctx.fillStyle = sg;
+        ctx.fillRect(Math.min(sweep.x, sweep.x - 40 * sweep.dir), 0, 40, H);
+        ctx.fillStyle = 'rgba(' + SIG + ', 0.1)'; ctx.fillRect(sweep.x - 0.5, 0, 1, H);
+        if (sweep.x < -60 || sweep.x > W + 60) sweep = null;
       }
 
       /* Spotlight round the cursor. */
@@ -306,82 +370,34 @@
         s.drawImage(lit, (mouse.x - SR) * dpr, (mouse.y - SR) * dpr, spot.width, spot.height, 0, 0, spot.width, spot.height);
         s.globalCompositeOperation = 'destination-in';
         var g = s.createRadialGradient(S, S, 0, S, S, S);
-        g.addColorStop(0, 'rgba(0,0,0,' + (0.85 * mouse.a).toFixed(3) + ')');
+        g.addColorStop(0, 'rgba(0,0,0,' + (0.6 * mouse.a).toFixed(3) + ')');
         g.addColorStop(1, 'rgba(0,0,0,0)');
         s.fillStyle = g; s.fillRect(0, 0, spot.width, spot.height);
         ctx.drawImage(spot, mouse.x - SR, mouse.y - SR, SR * 2, SR * 2);
       }
 
-      /* Probe: find the trace under the cursor (only over empty page). */
-      if (mouse.moved) {
-        mouse.moved = false;
-        probe = null; hotChip = null;
-        if (mouse.empty && !drawing) {
-          hotChip = chipAt(mouse.x, mouse.y);
-          if (!hotChip) {
-            var best = null;
-            traces.concat(user).forEach(function (tr) {
-              var n = nearest(tr, mouse.x, mouse.y);
-              if (n.dist < 12 && (!best || n.dist < best.dist)) best = { tr: tr, dist: n.dist, along: n.along };
-            });
-            probe = best;
-          }
-        }
-        root.classList.toggle('cb-probe', !!(probe || hotChip));
-      }
     }
 
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
 
-    if (probe) {
-      ctx.strokeStyle = 'rgba(' + SIG + ', 0.18)'; ctx.lineWidth = 6;
-      ctx.beginPath(); strokeTrace(ctx, probe.tr); ctx.stroke();
-      ctx.strokeStyle = 'rgba(' + SIG + ', 0.85)'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); strokeTrace(ctx, probe.tr); ctx.stroke();
-    }
-
-    /* Chips: glow with heat; a hovered chip keeps emitting. */
+    /* Chips glow with heat and cool down. */
     chips.forEach(function (c) {
-      if (c === hotChip) { c.heat = Math.max(c.heat, 0.7); if (t > c.emitAt) { c.emitAt = t + 0.45; if (c.pins.length) fire(c.pins[ri(c.pins.length)], false, false); } }
-      c.heat = Math.max(0, c.heat - dt * 1.4);
+      c.heat = Math.max(0, c.heat - dt * 0.9);
       if (c.heat > 0.02) {
         ctx.save();
-        ctx.shadowColor = 'rgba(' + SIG + ', ' + c.heat + ')'; ctx.shadowBlur = 18 * c.heat;
-        ctx.strokeStyle = 'rgba(' + SIG + ', ' + (0.9 * c.heat).toFixed(3) + ')'; ctx.lineWidth = 1.2;
+        ctx.shadowColor = 'rgba(' + SIG + ', ' + (0.6 * c.heat) + ')'; ctx.shadowBlur = 10 * c.heat;
+        ctx.strokeStyle = 'rgba(' + SIG + ', ' + (0.6 * c.heat).toFixed(3) + ')'; ctx.lineWidth = 1.2;
         ctx.strokeRect(c.x + 0.5, c.y + 0.5, c.w - 1, c.h - 1);
         ctx.restore();
-        ctx.fillStyle = 'rgba(' + SIG + ', ' + (0.95 * c.heat).toFixed(3) + ')';
+        ctx.fillStyle = 'rgba(' + SIG + ', ' + (0.7 * c.heat).toFixed(3) + ')';
         ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(c.label, c.x + c.w / 2, c.y + c.h / 2 + 1);
       }
     });
 
-    /* Your traces: bright, then fading out. */
-    user = user.filter(function (u) {
-      var age = t - u.born, k = age < u.life - 1.5 ? 1 : Math.max(0, (u.life - age) / 1.5);
-      if (k <= 0) { u.dead = true; return false; }
-      ctx.strokeStyle = 'rgba(' + SIG + ', ' + (0.55 * k).toFixed(3) + ')'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); strokeTrace(ctx, u); ctx.stroke();
-      ctx.strokeStyle = 'rgba(' + SIG + ', ' + (0.8 * k).toFixed(3) + ')'; ctx.lineWidth = 1;
-      [u.pts[0], u.pts[u.pts.length - 1]].forEach(function (p) { ctx.strokeRect(p.x - 3.5, p.y - 3.5, 7, 7); });
-      if (u.emits > 0 && t > u.nextEmit) { u.emits--; u.nextEmit = t + 0.4; fire(u, u.emits % 2 === 1, true); }
-      return true;
-    });
-
-    /* The trace being drawn. */
-    if (drawing && drawing.cells.length > 1) {
-      ctx.strokeStyle = 'rgba(' + SIG + ', 0.9)'; ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      drawing.cells.forEach(function (c, i) { var x = c[0] * G, y = c[1] * G; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
-      ctx.stroke();
-      var hc = drawing.cells[drawing.cells.length - 1];
-      ctx.fillStyle = '#d8fbff'; ctx.fillRect(hc[0] * G - 2.5, hc[1] * G - 2.5, 5, 5);
-    }
-
     pulses = pulses.filter(function (p) {
-      if (p.tr.dead) return false;
       p.d += p.v * dt;
       var col = p.hot ? VIO : SIG;
       var N = 8, head = Math.min(p.d, p.tr.total);
@@ -389,13 +405,13 @@
         var d0 = head - p.len * (1 - i / N), d1 = head - p.len * (1 - (i + 1) / N);
         if (d1 <= 0) continue;
         var a = pos(p, Math.max(0, d0)), b = pos(p, d1);
-        ctx.strokeStyle = 'rgba(' + col + ', ' + (0.08 + 0.6 * (i + 1) / N).toFixed(3) + ')';
+        ctx.strokeStyle = 'rgba(' + col + ', ' + (0.05 + 0.4 * (i + 1) / N).toFixed(3) + ')';
         ctx.lineWidth = 1.2 + (i / N) * 1.2;
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       }
       if (p.d < p.tr.total) {
         var h = pos(p, head);
-        ctx.fillStyle = 'rgba(' + col + ', 0.25)'; ctx.fillRect(h.x - 5, h.y - 5, 10, 10);
+        ctx.fillStyle = 'rgba(' + col + ', 0.15)'; ctx.fillRect(h.x - 4, h.y - 4, 8, 8);
         ctx.fillStyle = p.hot ? '#d9d1ff' : '#d8fbff'; ctx.fillRect(h.x - 1.5, h.y - 1.5, 3, 3);
         return true;
       }
@@ -406,27 +422,13 @@
       var k = (t - f.t) / 0.6;
       if (k >= 1) return false;
       var r = 3 + k * 9;
-      ctx.strokeStyle = 'rgba(' + f.col + ', ' + (0.8 * (1 - k)).toFixed(3) + ')'; ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(' + f.col + ', ' + (0.5 * (1 - k)).toFixed(3) + ')'; ctx.lineWidth = 1;
       ctx.strokeRect(f.x - r, f.y - r, r * 2, r * 2);
-      ctx.fillStyle = 'rgba(' + f.col + ', ' + (0.9 * (1 - k)).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(' + f.col + ', ' + (0.6 * (1 - k)).toFixed(3) + ')';
       ctx.fillRect(f.x - 3, f.y - 3, 6, 6);
       return true;
     });
     ctx.globalCompositeOperation = 'source-over';
-
-    /* Probe readout, next to the cursor. */
-    if (probe || hotChip) {
-      var txt = hotChip
-        ? hotChip.label + ' · ' + hotChip.pins.length + ' pins · click to fire'
-        : (probe.tr.user ? 'YOUR NET' : 'NET-' + String(probe.tr.id).padStart(3, '0')) + ' · ' + Math.round(probe.tr.total / 4) + ' mm' +
-          (probe.tr.chip ? ' → ' + probe.tr.chip.label : '');
-      ctx.font = '600 10px "JetBrains Mono", ui-monospace, monospace';
-      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      var tw = ctx.measureText(txt).width, bx = Math.min(W - tw - 22, mouse.x + 16), by = mouse.y - 24;
-      ctx.fillStyle = 'rgba(8, 9, 11, 0.88)'; ctx.fillRect(bx, by - 9, tw + 14, 18);
-      ctx.strokeStyle = 'rgba(' + SIG + ', 0.5)'; ctx.strokeRect(bx + 0.5, by - 8.5, tw + 13, 17);
-      ctx.fillStyle = 'rgba(' + SIG + ', 0.95)'; ctx.fillText(txt, bx + 7, by + 0.5);
-    }
 
     if (!document.hidden) raf = requestAnimationFrame(frame);
   }
@@ -448,97 +450,10 @@
   document.addEventListener('visibilitychange', start);
   if (reduce) return;
 
-  window.addEventListener('scroll', function () {
-    var y = window.scrollY;
-    scrollBoost = Math.min(1, scrollBoost + Math.abs(y - lastY) / 900);
-    lastY = y; mouse.moved = true;
-  }, { passive: true });
-
-  /* "Empty" is page background: nothing to read or press under the
-     pointer, so probing and drawing never get in the way of content. */
-  var CONTENT = 'a, button, input, textarea, select, label, p, h1, h2, h3, h4, li, dd, dt, img, svg, canvas.bugs-cv, ' +
-                '.panel, .mission, .quest-card, figure, .tline, nav, footer, .ct, .post-card, code, pre, .btn, .hero-name, .fx-toast';
-  function emptyAt(el) { return !!el && el.nodeType === 1 && !el.closest(CONTENT); }
-
+  /* The spotlight follows the pointer; nothing on the board reacts to
+     clicks, so the page underneath behaves exactly as it would without it. */
   if (fine) {
-    document.addEventListener('mousemove', function (e) {
-      mouse.x = e.clientX; mouse.y = e.clientY; mouse.ta = 1; mouse.moved = true;
-      mouse.empty = emptyAt(e.target);
-      if (drawing) extend(e.clientX, e.clientY);
-    }, { passive: true });
-    document.addEventListener('mouseout', function (e) { if (!e.relatedTarget) { mouse.ta = 0; mouse.empty = false; mouse.moved = true; } });
+    document.addEventListener('mousemove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.ta = 1; }, { passive: true });
+    document.addEventListener('mouseout', function (e) { if (!e.relatedTarget) mouse.ta = 0; });
   }
-
-  /* ══ Click, chips and drawing ═════════════════════ */
-  function snap(x, y) { return [Math.round(x / G), Math.round(y / G)]; }
-  function extend(x, y) {
-    var tgt = snap(x, y), cells = drawing.cells, guard = 0;
-    var cur = cells[cells.length - 1];
-    while ((cur[0] !== tgt[0] || cur[1] !== tgt[1]) && guard++ < 60) {
-      var sx = Math.sign(tgt[0] - cur[0]), sy = Math.sign(tgt[1] - cur[1]);
-      /* Mostly straight; go diagonal only when both axes are far off. */
-      if (Math.abs(tgt[0] - cur[0]) > Math.abs(tgt[1] - cur[1]) * 2) sy = 0;
-      else if (Math.abs(tgt[1] - cur[1]) > Math.abs(tgt[0] - cur[0]) * 2) sx = 0;
-      cur = [cur[0] + sx, cur[1] + sy];
-      cells.push(cur);
-    }
-    if (cells.length > 160) cells.splice(0, cells.length - 160);
-  }
-  function fireNear(x, y) {
-    var near = traces.map(function (tr) {
-      var a = tr.pts[0], b = tr.pts[tr.pts.length - 1];
-      var da = Math.hypot(a.x - x, a.y - y), db = Math.hypot(b.x - x, b.y - y);
-      return { tr: tr, d: Math.min(da, db), rev: db < da };
-    }).sort(function (p, q) { return p.d - q.d; });
-    near.slice(0, 6).forEach(function (n) { if (n.d < 260) fire(n.tr, n.rev, true); });
-    flashes.push({ x: x, y: y, t: now(), col: SIG });
-  }
-
-  document.addEventListener('pointerdown', function (e) {
-    if (!booted) return;
-    var x = e.clientX, y = e.clientY, empty = emptyAt(e.target);
-    if (empty) {
-      var c = chipAt(x, y);
-      if (c) { burstChip(c, true); start(); return; }
-      if (probe && e.pointerType === 'mouse') {
-        /* Clicked a trace: pulses leave both ways from the click. */
-        fire(probe.tr, false, true, probe.along);
-        fire(probe.tr, true, true, probe.tr.total - probe.along);
-        flashes.push({ x: x, y: y, t: now(), col: SIG });
-        start(); return;
-      }
-      if (e.button === 0 && e.pointerType === 'mouse') {
-        e.preventDefault();                       /* no text selection while drawing */
-        drawing = { cells: [snap(x, y)], x: x, y: y };
-        root.classList.add('cb-drawing');
-        start(); return;
-      }
-    }
-    fireNear(x, y);
-    start();
-  });
-  document.addEventListener('pointerup', function () {
-    if (!drawing) return;
-    var cells = drawing.cells.filter(function (c, i, a) { return !i || c[0] !== a[i - 1][0] || c[1] !== a[i - 1][1]; });
-    root.classList.remove('cb-drawing');
-    if (cells.length >= 3) {
-      var dirs = [];
-      for (var i = 1; i < cells.length; i++) dirs.push(DIRS.findIndex(function (d) { return d[0] === cells[i][0] - cells[i - 1][0] && d[1] === cells[i][1] - cells[i - 1][1]; }));
-      dirs.push(dirs[dirs.length - 1]);
-      var u = makeTrace(cells, dirs, { user: true, born: now(), life: 9, emits: 6, nextEmit: 0 });
-      u.vias = [];
-      user.push(u);
-      if (user.length > 6) user.shift().dead = true;
-      flashes.push({ x: u.pts[0].x, y: u.pts[0].y, t: now(), col: SIG });
-      if (!sessionStorage.getItem('cb-drew') && window.FunToast) { sessionStorage.setItem('cb-drew', '1'); window.FunToast('<b>Nice routing.</b> Watch the data run.'); }
-    } else fireNear(drawing.x, drawing.y);
-    drawing = null;
-  });
-
-  /* A one-time hint, once the board has had a moment to show off. */
-  setTimeout(function () {
-    if (!fine || !window.FunToast || sessionStorage.getItem('cb-hint')) return;
-    sessionStorage.setItem('cb-hint', '1');
-    window.FunToast('Tip: <b>drag on empty space</b> to draw a circuit · hover the chips', 4200);
-  }, 9000);
 })();

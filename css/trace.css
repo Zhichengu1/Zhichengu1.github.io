@@ -1,0 +1,93 @@
+/* Career trace on role pages (js/trace.js): a circuit trace along a
+   calendar axis, one band per year, this role lit. Remove with the script. */
+
+.ctr { margin: 1.2rem 0 3rem; }
+.ctr-cap {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem 1.5rem;
+  margin: 0 0 0.9rem;
+  font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--muted);
+}
+.ctr-legend { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; }
+.ctr-legend .k { display: inline-block; width: 16px; height: 0; margin-left: 0.7rem; border-top: 2px solid var(--sig); }
+.ctr-legend .k:first-child { margin-left: 0; }
+.ctr-legend .k.fellow { border-top-style: dashed; }
+.ctr-legend .k.teach { border-top-color: var(--muted); }
+
+.ctr-scroll {
+  overflow-x: auto; overflow-y: hidden;
+  border: 1px solid var(--line); background: rgba(8, 9, 11, 0.6);
+  scrollbar-width: thin;
+}
+.ctr-in { position: relative; min-width: 760px; height: 230px; }
+
+/* Year bands: the year written large, alternating shade. */
+.ctr-years { position: absolute; inset: 0 18px; }
+.ctr-yr { position: absolute; top: 0; bottom: 0; }
+.ctr-yr.alt { background: rgba(255, 255, 255, 0.018); }
+.ctr-yr b {
+  position: absolute; top: 0.55rem; left: 0.6rem;
+  font-family: var(--mono); font-size: 1.05rem; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.ctr-yr.on b { color: var(--hi); }
+
+.ctr-svg { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
+.ctr-yline { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 2 4; }
+.ctr-tick { stroke: rgba(152, 162, 176, 0.35); stroke-width: 1; }
+.ctr-main { stroke: rgba(73, 214, 232, 0.18); stroke-width: 1.5; }
+
+.ctr-pad { opacity: 0.5; transition: opacity var(--t-out); }
+.ctr-pad.hov, .ctr-pad.is-here { opacity: 1; }
+.ctr-trace { fill: none; stroke: var(--sig); stroke-width: 1.6; stroke-linejoin: round; }
+.ctr-pad.t-fellow .ctr-trace { stroke-dasharray: 5 4; }
+.ctr-pad.t-teach .ctr-trace { stroke: var(--muted); }
+.ctr-via { fill: #08090b; stroke: var(--sig); stroke-width: 1.2; }
+.ctr-pad.t-teach .ctr-via { stroke: var(--muted); }
+.ctr-dot { fill: var(--sig); }
+.ctr-pad.t-teach .ctr-dot { fill: var(--muted); }
+.ctr-pad.is-here .ctr-trace { stroke-width: 2; }
+.ctr.lit .ctr-pad.is-here .ctr-dot { filter: drop-shadow(0 0 5px var(--sig)); }
+
+.ctr-lit {
+  fill: none; stroke: var(--sig); stroke-width: 2.2; stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(73, 214, 232, 0.55));
+}
+.ctr-pulse { fill: #d8fbff; filter: drop-shadow(0 0 6px var(--sig)); }
+
+/* Labels sit over their pad: above-lane labels above it, the rest below. */
+.ctr-nodes { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0 18px; }
+.ctr-node {
+  position: absolute; left: var(--x);
+  transform: translateX(calc(-50% + var(--shift, 0px)));
+  display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
+  white-space: nowrap; text-decoration: none; text-align: center;
+  padding: 0.15rem 0.35rem;
+  color: var(--muted); opacity: 0.75;
+  transition: opacity var(--t-out), color var(--t-out);
+}
+.ctr-node.up { bottom: calc(230px - 88px + 10px); }
+.ctr-node.down { top: calc(160px + 10px); }
+.ctr-node .h { display: inline-flex; align-items: center; gap: 0.4rem; }
+.ctr-node img { width: 16px; height: 16px; object-fit: contain; border-radius: 3px; }
+.ctr-node .n { font-size: 0.84rem; font-weight: 500; }
+.ctr-node .d {
+  font-family: var(--mono); font-size: 0.66rem;
+  letter-spacing: 0.06em; color: var(--muted);
+}
+a.ctr-node:hover, a.ctr-node:focus-visible { opacity: 1; color: var(--hi); }
+.ctr-node.is-here { opacity: 1; color: var(--sig); }
+.ctr-node.is-here .n { font-weight: 600; }
+.ctr-node.is-here .d { color: var(--hi); }
+
+.ctr-today {
+  position: absolute; top: 0.75rem; transform: translateX(-100%); padding-right: 0.4rem;
+  font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--violet, #a796ff);
+}
+.ctr-today::before {
+  content: ''; position: absolute; right: 0; top: -0.2rem; width: 1px; height: 206px;
+  background: linear-gradient(var(--violet, #a796ff), rgba(167, 150, 255, 0.15));
+}
+
+@media print { .ctr-pulse { display: none; } .ctr-scroll { overflow: visible; } }

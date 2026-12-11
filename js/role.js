@@ -144,7 +144,7 @@
     if (brief) h += '<div class="quest-brief role-brief">' + (briefIcon ? briefIcon.outerHTML : '') + '<div><strong>' + esc(brief) + '</strong></div></div>';
     h += '</header>';
 
-    h += '<div class="role-timeline reveal" id="role-tl"></div>';
+    h += '<section class="ctr reveal" id="role-trace" aria-label="Career trace"></section>';
 
     h += '<div class="role-body">';
     h += '<section class="role-main reveal" aria-labelledby="did-h"><h2 class="role-h" id="did-h">What I did</h2><div id="role-did"></div>' +
@@ -175,20 +175,19 @@
       document.querySelector('.role-body').classList.add('solo');
     }
 
-    /* Timeline, this role highlighted; every bar opens its own page. */
-    var tl = home && home.querySelector('figure.tline');
-    if (tl) {
-      var t = document.importNode(tl, true);
-      t.classList.remove('reveal');
-      t.querySelectorAll('.tl-row').forEach(function (row) {
-        if (row.getAttribute('href') === 'work/role.html?r=' + id || row.getAttribute('href') === '#role-' + id) {
-          row.classList.add('is-here'); row.setAttribute('aria-current', 'page');
-        }
-      });
-      fixPaths(t);
-      document.getElementById('role-tl').appendChild(t);
-      requestAnimationFrame(function () { t.classList.add('visible'); });
-    }
+    /* Career trace (js/trace.js): every role's dates, type and logo. */
+    window.RoleTrace = {
+      here: id,
+      roles: roles.map(function (a) {
+        var c = a.querySelector('.quest-card'), img = c && c.querySelector('.co-logo img');
+        var ty = [].map.call(a.querySelectorAll('.quest-type'), text).join(' ').toLowerCase();
+        return {
+          id: a.id.replace(/^role-/, ''), name: a.dataset.short || text(c && c.querySelector('.quest-giver')),
+          date: text(a.querySelector('.quest-date')), logo: img ? img.getAttribute('src') : '',
+          type: /fellow/.test(ty) ? 'fellow' : /teach/.test(ty) ? 'teach' : 'intern'
+        };
+      })
+    };
 
     /* Neighbouring roles: the list runs newest first. */
     var nav = document.getElementById('role-nav');

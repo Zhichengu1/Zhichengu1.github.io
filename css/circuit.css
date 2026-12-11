@@ -1,15 +1,14 @@
 /* Circuit board background (js/circuit.js), painted into #circuit-field
-   inside .bg-fx. Replaces the old drifting "signal field" network. Remove
-   the canvas, this file and js/circuit.js to roll it back. */
+   inside .bg-fx. Decoration only: it never takes clicks (.bg-fx has
+   pointer-events: none). Remove the canvas, this file and js/circuit.js
+   to roll it back. */
 .circuit-field {
   position: absolute; inset: 0; width: 100%; height: 100%;
   opacity: 0; transition: opacity 1.4s ease 0.2s;
+  /* Quieter behind the text column, full strength in the margins, so the
+     motion never competes with what is being read. */
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 6%, rgba(0, 0, 0, 0.4) 20%, rgba(0, 0, 0, 0.4) 80%, #000 94%, #000 100%);
+          mask-image: linear-gradient(90deg, #000 0, #000 6%, rgba(0, 0, 0, 0.4) 20%, rgba(0, 0, 0, 0.4) 80%, #000 94%, #000 100%);
 }
 .circuit-field.on { opacity: 1; }
-/* Over a trace or chip on empty page the pointer says "press";
-   while laying a trace it is a crosshair and text can't be selected. */
-@media (hover: hover) and (pointer: fine) {
-  html.cb-probe, html.cb-probe body { cursor: pointer; }
-  html.cb-drawing, html.cb-drawing * { cursor: crosshair !important; user-select: none !important; }
-}
 @media print { .circuit-field { display: none !important; } }

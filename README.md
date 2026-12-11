@@ -48,15 +48,17 @@ js/                   Home page behaviour, loaded in this order:
   skills.js             tag skill filter (exposes Site.skills)
   flows.js              data-flow diagram DATA and renderer
   experience.js         rail, hover-driven detail pane, timeline popover
-  circuit.js            circuit-board background (every page): power-on draw-in,
-                        chips that relay pulses, cursor spotlight, trace probe
-                        readout, drag on empty space to draw a trace
+  circuit.js            circuit-board background (every page), decoration only:
+                        power-on draw-in, a few slow pulses, a small self-playing
+                        pattern every 10–16 s, soft cursor spotlight
   motion.js             border light, magnetic buttons, card
                         tilt, hero letter split (remove with css/motion.css)
   front.js              hero bug hunt (click-to-squash pixel bugs), card light,
                         nav decode, time-on-page (remove with css/front.css)
   fun.js                hopping/scattering hero letters, escaped bug, typed
                         easter eggs ("hire", "bug") (remove with css/fun.css)
+  trace.js              role pages: career trace, a circuit line on a year axis with
+                        every role as a pad, this one lit (with css/trace.css)
   portal.js             hover-to-enter on the timeline and the animated page
                         transition to role pages (also on work/*.html). Remove
                         with css/portal.css and the inline `portal` <head> snippet
