@@ -43,56 +43,6 @@
 .mission-desc.feats { font-size: 0.9rem; line-height: 1.6; color: var(--text); }
 .mission-desc.feats code { font-family: var(--mono); font-size: 0.82em; color: var(--read); }
 .sq-desc { color: var(--read); }
-.imp-what { font-size: 0.92rem; line-height: 1.55; }
-/* Key results as an instrument readout, not cards. The figures stand
-   on an open scale: one hairline, a tick above each
-   figure and a rule that fades down between them. Hovering (or focusing)
-   a figure lights its tick, draws the scale across its column in cyan
-   and lets the number glow. Each figure is still a link to its source. */
-.kr-label { margin-bottom: 0; }
-.kr-grid {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0; margin-top: 0.9rem;
-  background: none; border: none; border-top: 1px solid var(--line);
-}
-.kr-grid li { position: relative; }
-/* Tick on the scale above each figure. */
-.kr-grid li::before {
-  content: ''; position: absolute; left: 0; top: -4px; z-index: 1;
-  width: 1px; height: 7px; background: var(--line-2);
-  transition: background var(--t-out), box-shadow var(--t-out);
-}
-.kr-grid li:has(.imp:hover)::before,
-.kr-grid li:has(.imp:focus-visible)::before {
-  background: var(--sig); box-shadow: 0 0 8px rgba(73, 214, 232, 0.7); transition-duration: var(--t-in);
-}
-/* Rules between figures fade out downward instead of boxing them in. */
-.kr-grid li + li::after {
-  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px;
-  background: linear-gradient(var(--line-2), transparent 85%); pointer-events: none;
-}
-.imp, .imp:hover, .imp:focus-visible { background: transparent; }
-.imp { padding: 1.35rem 1.4rem 0.5rem; overflow: visible; }
-.kr-grid li:first-child .imp { padding-left: 0; }
-/* The hover rule rides the scale itself. */
-.imp::before { top: -1px; height: 1px; background: linear-gradient(90deg, var(--sig), transparent 90%); }
-.imp-num { font-size: clamp(2.2rem, 3.6vw, 3rem); transition: color var(--t-out), text-shadow var(--t-out); }
-.imp:hover .imp-num, .imp:focus-visible .imp-num { color: var(--sig); text-shadow: 0 0 28px rgba(73, 214, 232, 0.35); }
-.imp-src { letter-spacing: 0.1em; white-space: nowrap; }
-/* Figures arrive one after another along the scale. */
-html.js .key-results.visible .imp { animation: riseIn 0.5s var(--ease) backwards; animation-delay: calc(var(--d, 0s) + 0.6s); }
-
-/* Tablet: two columns, the most recent role across the top; each row
-   gets its own scale line, and the between-figure rules step aside. */
-@media (max-width: 1100px) {
-  .kr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; border-top: none; }
-  .kr-grid li:first-child { grid-column: 1 / -1; }
-  .kr-grid li { border-top: 1px solid var(--line); }
-  .kr-grid li + li::after { display: none; }
-  .imp, .kr-grid li:first-child .imp { padding: 1.15rem 0 1rem; }
-}
-@media (max-width: 520px) { .kr-grid { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { html.js .key-results.visible .imp { animation: none; } }
 
 /* ══ 2. Technology tags ═══════════════════════════ */
 /* Compact and quiet at rest, lit on approach. */
@@ -527,11 +477,6 @@ main { flex: 1 0 auto; }
       animation-range: exit 20% exit 100%;
     }
 
-    /* Key results: the scale line and ticks drift a touch as the hero
-       scrolls away, and the figures part slightly. */
-    .key-results { view-timeline: --kr block; }
-    .kr-grid li:nth-child(odd)  .imp-num { animation: krRise linear both; animation-timeline: --kr; }
-    .kr-grid li:nth-child(even) .imp-num { animation: krSink linear both; animation-timeline: --kr; }
 
     /* Timeline bars stretch to length as the chart scrolls in. */
     .tline { view-timeline: --tl block; }
@@ -565,8 +510,6 @@ main { flex: 1 0 auto; }
 @keyframes rulerSlide  { from { background-position: 0 50%, 0 100%; } to { background-position: 0 50%, -84px 100%; } }
 @keyframes threadGrow  { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes headExit    { to { opacity: 0.15; translate: 0 -18px; } }
-@keyframes krRise      { from { translate: 0 0; } to { translate: 0 -10px; } }
-@keyframes krSink      { from { translate: 0 0; } to { translate: 0 6px; } }
 @keyframes barScrub    { from { transform: scaleX(0); } to { transform: none; } }
 /* transform, not translate: the hover lift owns `translate`. No opacity
    either, so the skill filter's dimming still applies to the cards. */

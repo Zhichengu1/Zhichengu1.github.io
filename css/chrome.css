@@ -1,7 +1,7 @@
 /* Chrome
    ──────
    Everything fixed to the viewport rather than to content: the nav, the
-   scroll progress bar, the cursor reticle, the back-to-top gauge, the
+   scroll progress bar, the back-to-top gauge, the
    skill-filter bar, the footer, and the page enter/leave fade.
    Behaviour lives in js/site.js (nav, progress, menu) and js/cursor.js. */
 
@@ -137,39 +137,6 @@
   will-change: transform;
 }
 
-/* ── Cursor reticle ────────────────────────────── */
-/* A crosshair that trails the pointer and squares up on anything
-   actionable. Hidden on touch and under reduced motion. */
-.reticle {
-  position: fixed; top: 0; left: 0; z-index: 500;
-  width: 30px; height: 30px; margin: -15px 0 0 -15px;
-  pointer-events: none; opacity: 0;
-  transition: opacity 0.3s;
-}
-body.ret-on .reticle { opacity: 1; }
-.reticle .ring {
-  position: absolute; inset: 0;
-  border: 1px solid rgba(73, 214, 232, 0.4);
-  transition: transform 0.28s var(--ease), border-color 0.28s;
-}
-/* The crosshair arms make it read as a sight rather than a bubble. */
-.reticle .ring::before, .reticle .ring::after {
-  content: ''; position: absolute; background: rgba(73, 214, 232, 0.4);
-  transition: background 0.28s;
-}
-.reticle .ring::before { left: 50%; top: -5px; bottom: -5px; width: 1px; margin-left: -0.5px; }
-.reticle .ring::after  { top: 50%; left: -5px; right: -5px; height: 1px; margin-top: -0.5px; }
-.reticle .tick { position: absolute; width: 6px; height: 6px; opacity: 0; transition: opacity 0.22s; }
-.reticle .tick::before { content: ''; position: absolute; inset: 0; border: 1.5px solid var(--sig); }
-.reticle .tick.tl { top: -4px; left: -4px; }     .reticle .tick.tl::before { border-right: none; border-bottom: none; }
-.reticle .tick.tr { top: -4px; right: -4px; }    .reticle .tick.tr::before { border-left: none; border-bottom: none; }
-.reticle .tick.bl { bottom: -4px; left: -4px; }  .reticle .tick.bl::before { border-right: none; border-top: none; }
-.reticle .tick.br { bottom: -4px; right: -4px; } .reticle .tick.br::before { border-left: none; border-top: none; }
-/* Locked on a target: the ring drops away and the corner marks bracket it. */
-.reticle.lock .ring { transform: scale(1.5); border-color: transparent; }
-.reticle.lock .ring::before, .reticle.lock .ring::after { background: transparent; }
-.reticle.lock .tick { opacity: 1; }
-@media (hover: none), (prefers-reduced-motion: reduce) { .reticle { display: none; } }
 
 /* ── Back-to-top gauge ─────────────────────────── */
 /* The ring fills with scroll progress (stroke-dashoffset set by JS). */

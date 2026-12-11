@@ -88,6 +88,7 @@
       '<a class="btn btn-line" href="roles.html' + (id ? '#role-' + esc(id) : '') + '">' +
       'See all roles<i class="fas fa-arrow-right"></i></a></div>';
     root.removeAttribute('aria-busy');
+    document.dispatchEvent(new CustomEvent('role:ready'));
   }
 
   if (!id) return fail('No role was chosen.');
@@ -205,11 +206,15 @@
     root.removeAttribute('aria-busy');
 
     /* Reveal, then draw the diagram and wire tags/cursor/background. */
+    /* Arriving through the portal (js/portal.js), the rest of the page
+       waits for the screen to open onto the heading. */
     var rv = root.querySelectorAll('.reveal');
+    var base = document.documentElement.classList.contains('portal-landing') ? 0.38 : 0;
     rv.forEach(function (el, i) {
-      el.style.setProperty('--d', (i * 0.07).toFixed(2) + 's');
+      el.style.setProperty('--d', (base + i * 0.07).toFixed(2) + 's');
       requestAnimationFrame(function () { el.classList.add('visible'); });
     });
+    document.dispatchEvent(new CustomEvent('role:ready'));
     ['../js/flows.js'].forEach(function (src) {
       var s = document.createElement('script'); s.src = src; document.body.appendChild(s);
     });

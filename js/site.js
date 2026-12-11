@@ -1,6 +1,6 @@
 /* Site shell: shared flags, nav + scroll progress, mobile menu, scrollspy,
-   scroll reveal, count-up figures, section-label decode, copy-email,
-   footer clock and page transitions.
+   scroll reveal, section-label decode, copy-email,
+   and page transitions.
 
    Loaded first. It creates window.Site, the one shared object the other
    scripts read flags from and hang their small public APIs on. */
@@ -227,31 +227,6 @@
   }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
   document.querySelectorAll('.reveal, [data-observe]').forEach(el => revealObs.observe(el));
 
-  /* One-time count-up on the key-result figures. Runs once when a tile
-     scrolls in, then the numbers sit still — no looping motion in type. */
-  if (!reduceMotion) {
-    const nums = [...document.querySelectorAll('.imp-num[data-count]')];
-    const countObs = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        countObs.unobserve(e.target);
-        const el = e.target;
-        const target = +el.dataset.count;
-        const suffix = el.dataset.suffix || '';
-        const prefix = el.dataset.prefix || '';
-        const dur = 900, t0 = performance.now();
-        el.textContent = prefix + '0' + suffix;
-        (function step(now) {
-          const k = Math.min(1, (now - t0) / dur);
-          /* ease-out so it settles rather than stopping dead */
-          el.textContent = prefix + Math.round(target * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US') + suffix;
-          if (k < 1) requestAnimationFrame(step);
-          else { el.textContent = prefix + target.toLocaleString('en-US') + suffix; el.classList.add('done'); }
-        })(t0);
-      });
-    }, { threshold: 0.6 });
-    nums.forEach(n => countObs.observe(n));
-  }
 
   /* Section label decode: the small uppercase label resolves out of noise
      as its section arrives, and the index ticks up to its own number. It
@@ -326,21 +301,6 @@
       }, 2600);
     });
   }
-
-  /* NYC clock — footer only, since the nav readout was removed. */
-  (function () {
-    const els = [document.getElementById('clock-footer')];
-    const fmt = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/New_York', hour12: false,
-      hour: '2-digit', minute: '2-digit', second: '2-digit'
-    });
-    function tick() {
-      const t = fmt.format(new Date());
-      els.forEach(el => { if (el) el.textContent = t; });
-    }
-    tick();
-    setInterval(tick, 1000);
-  })();
 
   /* ══ Page transitions ═════════════════════════════
      Same-site links fade the page out before navigating, and every

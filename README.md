@@ -21,9 +21,9 @@ css/                  Home page styles, loaded in this order:
   tokens.css            colours, fonts, timing — every value the rest uses
   base.css              reset, element defaults, utilities
   background.css        animated wallpaper behind the page
-  chrome.css            nav, progress bar, cursor, footer, page fade
+  chrome.css            nav, progress bar, footer, page fade
   components.css        panels, buttons, tags, card layers, section headers
-  hero.css              intro: name, recruiter brief, key results
+  hero.css              intro: name, recruiter brief, scroll cue
   experience.css        timeline, role list, detail side pane
   flows.css             data-flow diagram styling
   projects.css          project grid and cards
@@ -31,21 +31,35 @@ css/                  Home page styles, loaded in this order:
                         that section was removed)
   polish.css            refinement layer: readability, hover/focus states,
                         motion timing (remove its <link> to roll it back)
-  motion.css            motion layer: custom cursor, signal field, radar sweep,
+  motion.css            motion layer: radar sweep,
                         magnetic buttons, tilt, hero letters, live timeline bar
   blog.css              post cards, blog index and article styles
+  circuit.css           circuit-board background canvas (with js/circuit.js)
+  front.css             front-page layer: hero bug hunt, cursor light on About/Contact cards
+  fun.css               fun layer: effects canvas, toast, icons that act out
+                        their meaning, photo glitch
+  portal.css            portal layer: timeline charge ring, month scrub, and the
+                        shutter transition into / out of role pages
   print.css             print / save-as-PDF layout (always last)
 js/                   Home page behaviour, loaded in this order:
   blog-home.js          home Blog section from blog/posts.js (runs before site.js)
-  site.js               shared flags (window.Site), nav, scroll, reveal, clock
-  cursor.js             spring-physics cursor: dot, snapping reticle, trail, click ripple
+  site.js               shared flags (window.Site), nav, scroll, reveal
   cards.js              card hover layers, "Details" pins, expand-all
   skills.js             tag skill filter (exposes Site.skills)
   flows.js              data-flow diagram DATA and renderer
   experience.js         rail, hover-driven detail pane, timeline popover
-  hero-field.js         hero dot-field canvas
-  motion.js             signal-field background canvas, magnetic buttons, card
+  circuit.js            circuit-board background (every page): power-on draw-in,
+                        chips that relay pulses, cursor spotlight, trace probe
+                        readout, drag on empty space to draw a trace
+  motion.js             border light, magnetic buttons, card
                         tilt, hero letter split (remove with css/motion.css)
+  front.js              hero bug hunt (click-to-squash pixel bugs), card light,
+                        nav decode, time-on-page (remove with css/front.css)
+  fun.js                hopping/scattering hero letters, escaped bug, typed
+                        easter eggs ("hire", "bug") (remove with css/fun.css)
+  portal.js             hover-to-enter on the timeline and the animated page
+                        transition to role pages (also on work/*.html). Remove
+                        with css/portal.css and the inline `portal` <head> snippet
 blog/                 Blog: posts.js (post list), index.html, _template.html,
                       one .html file per post; js/blog.js powers these pages
 work/roles.html       Every role card (the source for role pages)

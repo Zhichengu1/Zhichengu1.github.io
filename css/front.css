@@ -1,0 +1,54 @@
+/* Front page layer
+   ────────────────
+   Styles for js/front.js: the hero's bug hunt and the cursor light on
+   the About / Contact readouts. Loaded after motion.css. Remove its <link> and js/front.js to roll it back. */
+
+/* ══ 1. Bug hunt ═════════════════════════════════ */
+.bugs { position: relative; z-index: 2; margin: 3.2rem 0 0; }
+.bugs-cap {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding-bottom: 0.7rem; border-bottom: 1px solid var(--line);
+  font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--sig);
+}
+.bugs-cap > span:first-child::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 0.6rem; vertical-align: 1px;
+  background: var(--sig); box-shadow: 0 0 8px var(--sig);
+  animation: bugsLed 2.4s ease-in-out infinite;
+}
+@keyframes bugsLed { 50% { opacity: 0.3; } }
+.bugs-hint { color: var(--muted); letter-spacing: 0.12em; }
+.bugs-hint b { display: inline-block; min-width: 2ch; text-align: right; color: var(--hi); font-weight: 700; }
+.bugs-hint b.bump { animation: bugsBump 0.4s var(--ease-back); }
+@keyframes bugsBump { 40% { transform: scale(1.6); color: var(--sig); } }
+.bugs.streak #bugs-msg { color: var(--sig); text-shadow: 0 0 12px rgba(73, 214, 232, 0.6); }
+#bugs-msg { transition: color 0.3s, text-shadow 0.3s; }
+.bugs-cv {
+  display: block; width: 100%; height: 120px; margin-top: 0.3rem;
+  cursor: crosshair; touch-action: pan-y;
+}
+/* Fades up once the hero has settled. */
+html.js .bugs .bugs-cv { opacity: 0; }
+html.js .bugs.visible .bugs-cv { opacity: 1; transition: opacity 0.8s var(--ease) 0.7s; }
+
+/* ══ 3. Cursor light on readout cards ═════════════ */
+.ct.lit::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(220px circle at var(--lx, 50%) var(--ly, 50%), rgba(73, 214, 232, 0.09), transparent 70%);
+  opacity: 0; transition: opacity 0.35s;
+}
+.ct.lit:hover::after { opacity: 1; transition-duration: 0.15s; }
+
+/* ══ 4. Small screens, reduced motion, print ══════ */
+@media (max-width: 560px) { .bugs-cv { height: 110px; } }
+/* Once the hero stacks, the scroll cue would sit on the bug strip and the
+   hero's scroll fade would dim it before it is reached. */
+@media (max-width: 960px) {
+  .hero-scroll { display: none; }
+  .hero .wrap { transform: none; opacity: calc(1 - var(--hy, 0) / 1800); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.js .bugs .bugs-cv { opacity: 1; transition: none; }
+  .bugs-cap > span:first-child::before { animation: none; }
+}
+@media print { .bugs { display: none; } }

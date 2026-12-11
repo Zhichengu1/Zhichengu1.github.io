@@ -71,7 +71,7 @@
         });
         pop.appendChild(ul);
       }
-      var hint = document.createElement('p'); hint.className = 'tp-hint'; hint.textContent = 'Click to open the full page';
+      var hint = document.createElement('p'); hint.className = 'tp-hint'; hint.textContent = 'Keep resting to enter · or click';
       pop.appendChild(hint);
       return true;
     }

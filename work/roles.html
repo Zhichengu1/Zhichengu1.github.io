@@ -24,6 +24,9 @@
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></noscript>
 
   <script>document.documentElement.classList.add('js');</script>
+  <!-- Portal (js/portal.js): arriving from a timeline/role link, cover the
+       page before first paint so the transition can pick it up. -->
+  <script>try{var p=JSON.parse(sessionStorage.getItem('portal')||'null');if(p&&Date.now()-p.t<6000)document.documentElement.classList.add('portal-in');}catch(e){}</script>
 
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -36,6 +39,8 @@
   <link rel="stylesheet" href="../css/motion.css">
   <link rel="stylesheet" href="../css/blog.css">
   <link rel="stylesheet" href="../css/role.css">
+  <link rel="stylesheet" href="../css/portal.css">
+  <link rel="stylesheet" href="../css/circuit.css">
   <link rel="stylesheet" href="../css/print.css">
 </head>
 <body class="blog-page" data-page="roles">
@@ -50,15 +55,9 @@
       <span class="aurora aurora-6"></span>
     </div>
     <span class="bg-radar"><i class="rings"></i><i class="beam"></i></span>
-    <canvas class="signal-field" id="signal-field"></canvas>
+    <canvas class="circuit-field" id="circuit-field"></canvas>
     <span class="bg-vignette"></span>
     <span class="bg-noise"></span>
-  </div>
-
-  <div class="reticle" id="reticle" aria-hidden="true">
-    <span class="ring"></span>
-    <span class="tick tl"></span><span class="tick tr"></span>
-    <span class="tick bl"></span><span class="tick br"></span>
   </div>
 
   <nav class="nav" id="nav">
@@ -448,7 +447,8 @@
   <script src="../js/role.js"></script>
   <script src="../js/cards.js"></script>
   <script src="../js/flows.js"></script>
-  <script src="../js/cursor.js"></script>
+  <script src="../js/portal.js"></script>
   <script src="../js/motion.js"></script>
+  <script src="../js/circuit.js"></script>
 </body>
 </html>

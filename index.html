@@ -30,7 +30,6 @@
     "url": "https://zhichengu1.github.io/",
     "image": "https://zhichengu1.github.io/download.png",
     "jobTitle": "Software Engineer",
-    "address": { "@type": "PostalAddress", "addressLocality": "New York", "addressRegion": "NY" },
     "sameAs": [
       "https://github.com/Zhichengu1",
       "https://www.linkedin.com/in/zhichengyu369"
@@ -49,6 +48,9 @@
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></noscript>
 
   <script>document.documentElement.classList.add('js');</script>
+  <!-- Portal (js/portal.js): arriving from a timeline/role link, cover the
+       page before first paint so the transition can pick it up. -->
+  <script>try{var p=JSON.parse(sessionStorage.getItem('portal')||'null');if(p&&Date.now()-p.t<6000)document.documentElement.classList.add('portal-in');}catch(e){}</script>
 
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
@@ -63,6 +65,10 @@
   <link rel="stylesheet" href="css/polish.css">
   <link rel="stylesheet" href="css/motion.css">
   <link rel="stylesheet" href="css/blog.css">
+  <link rel="stylesheet" href="css/front.css">
+  <link rel="stylesheet" href="css/fun.css">
+  <link rel="stylesheet" href="css/portal.css">
+  <link rel="stylesheet" href="css/circuit.css">
   <link rel="stylesheet" href="css/print.css">
 </head>
 <body>
@@ -87,39 +93,8 @@
     </div>
     <!-- Radar sweep and range rings (css/motion.css). -->
     <span class="bg-radar"><i class="rings"></i><i class="beam"></i></span>
-    <span class="mote"         style="left:9%;  --dur:24s; --del:0s;"></span>
-    <span class="mote cool sm" style="left:26%; --dur:29s; --del:7s;"></span>
-    <span class="mote sm"      style="left:41%; --dur:21s; --del:14s;"></span>
-    <span class="mote"         style="left:58%; --dur:27s; --del:4s;"></span>
-    <span class="mote cool sm" style="left:74%; --dur:23s; --del:18s;"></span>
-    <span class="mote"         style="left:91%; --dur:26s; --del:10s;"></span>
-    <svg class="routes" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <path class="route"  d="M-60 250 C 300 90, 780 260, 1500 130"/>
-      <path class="route"  d="M-60 690 C 420 760, 860 520, 1500 620"/>
-      <path class="route"  d="M-60 470 C 460 380, 980 700, 1500 430"/>
-      <rect class="route-node" x="297"  y="160" width="5" height="5"/>
-      <rect class="route-node" x="1040" y="194" width="4" height="4"/>
-      <rect class="route-node" x="684"  y="608" width="5" height="5"/>
-      <path class="pulse"      d="M-60 250 C 300 90, 780 260, 1500 130" pathLength="1000" style="--pdur:21s; --pdel:3s;"/>
-      <path class="pulse cool" d="M-60 690 C 420 760, 860 520, 1500 620" pathLength="1000" style="--pdur:29s; --pdel:13s;"/>
-    </svg>
-    <span class="plane"     style="--top:19%; --dur:62s; --del:0s;  --size:15px; --op:var(--fx-soft); --bob:26s;">
-      <i class="bob"><svg viewBox="0 0 24 24"><g class="mark"><circle cx="12" cy="12" r="7"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></g></svg></i>
-    </span>
-    <span class="plane rtl" style="--top:47%; --dur:78s; --del:26s; --size:11px; --op:var(--fx-faint); --bob:34s;">
-      <i class="bob"><svg viewBox="0 0 24 24"><g class="mark"><circle cx="12" cy="12" r="7"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></g></svg></i>
-    </span>
-    <span class="plane"     style="--top:73%; --dur:70s; --del:44s; --size:13px; --op:calc(var(--fx-soft) * 0.8); --bob:21s;">
-      <i class="bob"><svg viewBox="0 0 24 24"><g class="mark"><circle cx="12" cy="12" r="7"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></g></svg></i>
-    </span>
-    <span class="blip" style="left:14%; top:22%; --bd:13s; --bdel:1s;"></span>
-    <span class="blip" style="left:63%; top:18%; --bd:17s; --bdel:6s;"></span>
-    <span class="blip" style="left:82%; top:58%; --bd:11s; --bdel:3s;"></span>
-    <span class="blip" style="left:31%; top:71%; --bd:19s; --bdel:9s;"></span>
-    <span class="blip" style="left:48%; top:44%; --bd:15s; --bdel:12s;"></span>
-    <span class="blip" style="left:9%;  top:86%; --bd:21s; --bdel:5s;"></span>
-    <!-- Signal field: the drifting network drawn by js/motion.js. -->
-    <canvas class="signal-field" id="signal-field"></canvas>
+    <!-- Circuit board: traces and data pulses drawn by js/circuit.js. -->
+    <canvas class="circuit-field" id="circuit-field"></canvas>
     <!-- Section mood: one soft light per section, cross-faded as you scroll (js/site.js). -->
     <span class="bg-zone" data-zone="top"></span>
     <span class="bg-zone" data-zone="experience"></span>
@@ -144,12 +119,6 @@
     <a href="#about" tabindex="-1" data-sec="about"><b>04</b><span>About</span></a>
     <a href="#contact" tabindex="-1" data-sec="contact"><b>05</b><span>Contact</span></a>
   </nav>
-
-  <div class="reticle" id="reticle" aria-hidden="true">
-    <span class="ring"></span>
-    <span class="tick tl"></span><span class="tick tr"></span>
-    <span class="tick bl"></span><span class="tick br"></span>
-  </div>
 
   <button class="scroll-ring" id="scroll-ring" aria-label="Back to top">
     <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -182,25 +151,17 @@
 
   <!-- ═══ Hero — specification sheet ═══════════════════ -->
   <header class="hero" id="top">
-    <canvas class="hero-field" id="hero-field" aria-hidden="true"></canvas>
 
     <div class="wrap">
       <div class="hero-grid">
         <div class="hero-main">
           <p class="hero-eyebrow reveal">
             <span>Full-stack software engineer</span>
-            <span class="sep" aria-hidden="true"></span>
-            <span>New York</span>
           </p>
           <h1 class="hero-name" aria-label="Zhicheng Yu">
             <span class="ln"><span>Zhicheng</span></span>
             <span class="ln"><span><span class="accent serif">Yu</span><span class="dot" aria-hidden="true">.</span></span></span>
           </h1>
-          <p class="hero-pitch reveal" style="--d:.22s;">
-            I ship <span class="hl">production APIs</span>, <span class="hl">data pipelines</span>
-            and <span class="hl">internal tools</span> end to end — now at the
-            <span class="hl-a">MTA</span>, previously <span class="hl-a">SAS Institute</span>.
-          </p>
           <div class="hero-cta reveal" style="--d:.36s;">
             <a href="#experience" class="btn btn-solid">View experience<i class="fas fa-arrow-right"></i></a>
             <a href="#projects" class="btn btn-line">Projects</a>
@@ -221,40 +182,19 @@
         </aside>
       </div>
 
-      <div class="key-results reveal" style="--d:.55s;">
-        <p class="kr-label">Key results</p>
-        <ol class="kr-grid">
-        <li><a class="imp" href="work/role.html?r=sas" style="--d:.0s;">
-          <span class="imp-num">API</span>
-          <span class="imp-what">stress testing under load with pytest &amp; Locust</span>
-          <span class="imp-src">SAS · Internship<i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-        </a></li>
-        <li><a class="imp" href="work/role.html?r=cuny" style="--d:.0s;">
-          <span class="imp-num" data-count="500" data-suffix="+">500+</span>
-          <span class="imp-what">users on my Brightspace LMS certificate widget</span>
-          <span class="imp-src">CUNY · Internship<i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-        </a></li>
-        <li><a class="imp" href="work/role.html?r=cuny" style="--d:.06s;">
-          <span class="imp-num" data-prefix="~" data-count="60" data-suffix="%">~60%</span>
-          <span class="imp-what">faster load on a 10,000+ record Flask API</span>
-          <span class="imp-src">CUNY · Internship<i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-        </a></li>
-        <li><a class="imp" href="work/role.html?r=ebay" style="--d:.12s;">
-          <span class="imp-num" data-prefix="Top " data-count="3" data-suffix="%">Top 3%</span>
-          <span class="imp-what">of 3,000+ applicants · eBay fellowship</span>
-          <span class="imp-src">eBay · Fellowship<i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-        </a></li>
-        <li><a class="imp" href="work/role.html?r=google" style="--d:.18s;">
-          <span class="imp-num" data-prefix="Top " data-count="4" data-suffix="%">Top 4%</span>
-          <span class="imp-what">1 of 80 from 2,000+ · Google Code2Career</span>
-          <span class="imp-src">Google · Fellowship<i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-        </a></li>
-        </ol>
+      <!-- Bug hunt (js/front.js): pixel bugs wander the strip, run from
+           the cursor and get squashed on click. Decoration only. -->
+      <div class="bugs reveal" style="--d:.55s;">
+        <div class="bugs-cap" aria-hidden="true">
+          <span>Bug tracker</span>
+          <span class="bugs-hint"><span id="bugs-msg">Click a bug to fix it</span> · <b id="bugs-fixed">0</b> fixed</span>
+        </div>
+        <canvas class="bugs-cv" aria-hidden="true"></canvas>
       </div>
     </div>
 
     <div class="hero-scroll" aria-hidden="true">
-      <span>Scroll</span><span class="line"></span
+      <span>Scroll</span><span class="line"></span>
     </div>
   </header>
 
@@ -297,7 +237,7 @@
       </figure>
 
       <div class="tl-more reveal">
-        <p class="tl-hint"><i class="fas fa-arrow-pointer" aria-hidden="true"></i>Click any role on the timeline to open its full page.</p>
+        <p class="tl-hint"><i class="fas fa-arrow-pointer" aria-hidden="true"></i>Rest on a role to step into it — or click. Move along the chart to scrub through the months.</p>
         <a href="work/roles.html" class="btn btn-line">All roles in detail<i class="fas fa-arrow-right"></i></a>
       </div>
     </div>
@@ -476,8 +416,8 @@
   <footer class="footer">
     <div class="wrap footer-inner">
       <p class="fld">© 2026 <a href="https://github.com/Zhichengu1" class="name">Zhicheng Yu</a></p>
-      <p class="fld">Built from scratch · no frameworks · <a href="blog/index.html">Blog</a></p>
-      <p class="fld">NYC <b id="clock-footer">--:--:--</b></p>
+      <p class="fld">Built from scratch · <a href="blog/index.html">Blog</a> · psst, type <b>hire</b></p>
+      <p class="fld">Time on page <b id="time-here">00:00</b></p>
       <a href="#" class="to-top">Back to top<i class="fas fa-arrow-up"></i></a>
     </div>
   </footer>
@@ -492,12 +432,14 @@
   <script src="blog/posts.js"></script>
   <script src="js/blog-home.js"></script>
   <script src="js/site.js"></script>
-  <script src="js/cursor.js"></script>
   <script src="js/cards.js"></script>
   <script src="js/skills.js"></script>
   <script src="js/flows.js"></script>
   <script src="js/experience.js"></script>
-  <script src="js/hero-field.js"></script>
   <script src="js/motion.js"></script>
+  <script src="js/circuit.js"></script>
+  <script src="js/front.js"></script>
+  <script src="js/fun.js"></script>
+  <script src="js/portal.js"></script>
 </body>
 </html>
